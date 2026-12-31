@@ -1,0 +1,2001 @@
+// client.dll Anomalous Improvements update, 2026-11-19; Windows.
+// SHA-256 82170C81CBF09B46C413B859FA7DEFA16CD8F1C76D77D5DDF486FA7A37E8D2DC
+// server.dll Anomalous Improvements update, 2026-11-19; Windows.
+// SHA-256 F0943FB4F8D0D30899F629633A860D9017805EB0EA358802940A5BEEC717C04B
+// Linux native client build (stripped), checked 2026-12-29:
+//   bms/bin/server.so SHA-256 995495486128170475796624F3469D2D496A05F4A48F108359FBD5B8F4D84353
+//   bms/bin/client.so SHA-256 30423D6E32705F52BFE94D07EE928742B2F73BDD8DB28E37A48591E8BE5B4AB6
+// Server patterns are also unique in server_srv.so
+//   SHA-256 1DD62CA7D09ADBD26547DE6586CADBB7300D369B04264CE5F960B083A9E09AF1
+// CGameRules gained four slots at 56..59; later slots move by +4 on both platforms.
+// Black Mesa Pickups Schema gamedata (x86 only).
+// Target: client(6).dll ; server(20260901-183142).dll ; server_srv(20260925-071003).so
+// WARNING: Windows signatures/offsets are BUILD-SPECIFIC; revalidate after game updates.
+// Use LoadGameConfigFile("pickups_schema"), then PrepSDKCall_SetFromConf / DHook as appropriate.
+// Functions uses "entityclient" for local client entities; client signatures need the client module.
+// Vtable slots are zero-based. Windows server and Linux server layouts are NOT equal.
+// CParamsManager methods ARE virtual on Windows (both DLLs) and Linux, via SECONDARY vtable.
+// GetParamsManager() returns secondary subobject pointer (full CParamsManager + 12).
+// Virtual GetItemID / GetWeaponID / GetAmmoID / GetAmmoCount use Offsets; Functions selects offset first.
+// Windows byte patterns were verified unique within each target binary.
+// Linux byte patterns are position independent: calls, branches and GOT displacements are masked.
+// The Linux client libraries have no .symtab, so @symbol lookups cannot be used for them.
+// note: Function keys with _Client suffix use the same real C++ name without that suffix.
+// note: where supported, use DynamicHook.FromConf for virtual and DynamicDetour.FromConf for signatures.
+
+// 08.10.2026 default build, 
+"Games"
+{
+    "#default"
+    {
+        "Functions"
+        {
+            // DHooks in MyGamepedia/sourcemod: entityclient hooks client networked entities.
+            // Functions keys are globally cached by DHooks: avoid clashes with other gamedata.
+            // Each entry intentionally selects ONE resolution path (offset OR signature).
+            // Original byte signatures and vtable offsets are retained in the sections below.
+            // charptr = raw C string; int used for 32-bit native pointers (not CBaseEntity handles).
+            // vectorptr is also used for a QAngle const& (three float components).
+            // Some Windows-only functions have uncertain ABI; see FIXME notes below.
+
+            "CBasePickup::GetItemID"
+            {
+                "offset" "CBasePickup::GetItemID"
+                "hooktype" "entity"
+                "return" "int"
+                "this" "entity"
+            }
+
+            "CBaseCombatWeapon::GetWeaponID"
+            {
+                "offset" "CBaseCombatWeapon::GetWeaponID"
+                "hooktype" "entity"
+                "return" "int"
+                "this" "entity"
+            }
+
+            // note: real function name is CBaseCombatWeapon::GetWeaponID
+            // Client networked entity: DynamicHook.HookEntityClient(), not HookEntity().
+            "CBaseCombatWeapon::GetWeaponID_Client"
+            {
+                "offset" "CBaseCombatWeapon::GetWeaponID_Client"
+                "hooktype" "entityclient"
+                "return" "int"
+                "this" "entity"
+            }
+
+            "CWeaponPickup::GetWeaponID"
+            {
+                "offset" "CWeaponPickup::GetWeaponID"
+                "hooktype" "entity"
+                "return" "int"
+                "this" "entity"
+            }
+
+            "CWeaponPickup::GetAmmoCount"
+            {
+                "offset" "CWeaponPickup::GetAmmoCount"
+                "hooktype" "entity"
+                "return" "int"
+                "this" "entity"
+            }
+
+            "CWeaponPickup::GetAmmoID"
+            {
+                "offset" "CWeaponPickup::GetAmmoID"
+                "hooktype" "entity"
+                "return" "int"
+                "this" "entity"
+            }
+
+            "CAmmoPickup::GetAmmoCount"
+            {
+                "offset" "CAmmoPickup::GetAmmoCount"
+                "hooktype" "entity"
+                "return" "int"
+                "this" "entity"
+            }
+
+            "CAmmoPickup::GetAmmoID"
+            {
+                "offset" "CAmmoPickup::GetAmmoID"
+                "hooktype" "entity"
+                "return" "int"
+                "this" "entity"
+            }
+
+            "CBlackMesaBaseWeapon::Deploy"
+            {
+                "offset" "CBlackMesaBaseWeapon::Deploy"
+                "hooktype" "entity"
+                "return" "bool"
+                "this" "entity"
+            }
+
+            "CBlackMesaBaseWeaponIronSights::ItemPostFrame"
+            {
+                "offset" "CBlackMesaBaseWeaponIronSights::ItemPostFrame"
+                "hooktype" "entity"
+                "return" "void"
+                "this" "entity"
+            }
+
+            // note: real function name is CBlackMesaBaseWeaponIronSights::ItemPostFrame
+            // Client networked entity: DynamicHook.HookEntityClient(), not HookEntity().
+            "CBlackMesaBaseWeaponIronSights::ItemPostFrame_Client"
+            {
+                "offset" "CBlackMesaBaseWeaponIronSights::ItemPostFrame_Client"
+                "hooktype" "entityclient"
+                "return" "void"
+                "this" "entity"
+            }
+
+            "CBlackMesaBaseWeapon::Operator_HandleAnimEvent"
+            {
+                "offset" "CBlackMesaBaseWeapon::Operator_HandleAnimEvent"
+                "hooktype" "entity"
+                "return" "void"
+                "this" "entity"
+                "arguments"
+                {
+                    "event"
+                    {
+                        "type" "objectptr"
+                    }
+                    "operator"
+                    {
+                        "type" "cbaseentity"
+                    }
+                }
+            }
+
+            "CBlackMesaBaseWeapon::CanPlayPickupAnimation"
+            {
+                "offset" "CBlackMesaBaseWeapon::CanPlayPickupAnimation"
+                "hooktype" "entity"
+                "return" "bool"
+                "this" "entity"
+            }
+
+            "CBlackMesaPlayer::BumpWeapon"
+            {
+                "offset" "CBlackMesaPlayer::BumpWeapon"
+                "hooktype" "entity"
+                "return" "bool"
+                "this" "entity"
+                "arguments"
+                {
+                    "weapon"
+                    {
+                        "type" "cbaseentity"
+                    }
+                }
+            }
+
+            // Virtual CGameRules::CanHavePlayerItem(CBasePlayer *, CBaseCombatWeapon *).
+            // Pickups Schema resolves the current game-rules object separately and calls
+            // this vfunc by the platform-specific slot in Offsets.
+            "CGameRules::CanHavePlayerItem"
+            {
+                "offset" "CGameRules::CanHavePlayerItem"
+                "hooktype" "gamerules"
+                "return" "bool"
+                "this" "address"
+                "arguments"
+                {
+                    "player"
+                    {
+                        "type" "cbaseentity"
+                    }
+                    "weapon"
+                    {
+                        "type" "cbaseentity"
+                    }
+                }
+            }
+
+            "CBasePlayer::QuickSwitchFire_Step1"
+            {
+                "offset" "CBasePlayer::QuickSwitchFire_Step1"
+                "hooktype" "entity"
+                "return" "void"
+                "this" "entity"
+            }
+
+            // note: real function name is CBasePlayer::QuickSwitchFire_Step1
+            // Client networked entity: DynamicHook.HookEntityClient(), not HookEntity().
+            "CBasePlayer::QuickSwitchFire_Step1_Client"
+            {
+                "offset" "CBasePlayer::QuickSwitchFire_Step1_Client"
+                "hooktype" "entityclient"
+                "return" "void"
+                "this" "entity"
+            }
+
+            "CBasePlayer::QuickSwitchFire_Step2"
+            {
+                "offset" "CBasePlayer::QuickSwitchFire_Step2"
+                "hooktype" "entity"
+                "return" "void"
+                "this" "entity"
+            }
+
+            // note: real function name is CBasePlayer::QuickSwitchFire_Step2
+            // Client networked entity: DynamicHook.HookEntityClient(), not HookEntity().
+            "CBasePlayer::QuickSwitchFire_Step2_Client"
+            {
+                "offset" "CBasePlayer::QuickSwitchFire_Step2_Client"
+                "hooktype" "entityclient"
+                "return" "void"
+                "this" "entity"
+            }
+
+            "CNPC_Human_Security::NPC_TranslateActivity"
+            {
+                "offset" "CNPC_Human_Security::NPC_TranslateActivity"
+                "hooktype" "entity"
+                "return" "int"
+                "this" "entity"
+                "arguments"
+                {
+                    "activity"
+                    {
+                        "type" "int"
+                    }
+                }
+            }
+
+            "CBaseCombatCharacter::FireWeaponBullets"
+            {
+                "offset" "CBaseCombatCharacter::FireWeaponBullets"
+                "hooktype" "entity"
+                "return" "void"
+                "this" "entity"
+                "arguments"
+                {
+                    "src"
+                    {
+                        "type" "vectorptr"
+                    }
+                    "angles"
+                    {
+                        "type" "vectorptr"
+                    }
+                    "weaponId"
+                    {
+                        "type" "int"
+                    }
+                    "attackMode"
+                    {
+                        "type" "int"
+                    }
+                    "seedOrFlags"
+                    {
+                        "type" "int"
+                    }
+                }
+            }
+
+            // note: real function name is CBaseCombatCharacter::FireWeaponBullets
+            // Client networked entity: DynamicHook.HookEntityClient(), not HookEntity().
+            "CBaseCombatCharacter::FireWeaponBullets_Client"
+            {
+                "offset" "CBaseCombatCharacter::FireWeaponBullets_Client"
+                "hooktype" "entityclient"
+                "return" "void"
+                "this" "entity"
+                "arguments"
+                {
+                    "src"
+                    {
+                        "type" "vectorptr"
+                    }
+                    "angles"
+                    {
+                        "type" "vectorptr"
+                    }
+                    "weaponId"
+                    {
+                        "type" "int"
+                    }
+                    "attackMode"
+                    {
+                        "type" "int"
+                    }
+                    "seedOrFlags"
+                    {
+                        "type" "int"
+                    }
+                }
+            }
+
+            // Non-entity IParamsManager: prefer signature detour; secondary vtable offsets remain below.
+            // Linux signature matches main implementation (this-adjusted call via thunk).
+            // Returns the 16-bit handle promoted to int; call-site uses secondary vtable.
+            "CParamsManager::GetParamsInstanceHandle"
+            {
+                "signature" "CParamsManager::GetParamsInstanceHandle"
+                "callconv" "thiscall"
+                "return" "int"
+                "this" "address"
+                "arguments"
+                {
+                    "classname"
+                    {
+                        "type" "charptr"
+                    }
+                }
+            }
+
+            // note: real function name is CParamsManager::GetParamsInstanceHandle
+            // Non-entity IParamsManager: prefer signature detour; secondary vtable offsets remain below.
+            // Linux signature matches main implementation (this-adjusted call via thunk).
+            // Returns the 16-bit handle promoted to int; call-site uses secondary vtable.
+            "CParamsManager::GetParamsInstanceHandle_Client"
+            {
+                "signature" "CParamsManager::GetParamsInstanceHandle_Client"
+                "callconv" "thiscall"
+                "return" "int"
+                "this" "address"
+                "arguments"
+                {
+                    "classname"
+                    {
+                        "type" "charptr"
+                    }
+                }
+            }
+
+            // Non-entity IParamsManager: prefer signature detour; secondary vtable offsets remain below.
+            // Linux signature matches main implementation (this-adjusted call via thunk).
+            // Returns a native params pointer (return=int on x86).
+            "CParamsManager::GetParamsInstance"
+            {
+                "signature" "CParamsManager::GetParamsInstance"
+                "callconv" "thiscall"
+                "return" "int"
+                "this" "address"
+                "arguments"
+                {
+                    "handle"
+                    {
+                        "type" "int"
+                    }
+                }
+            }
+
+            // note: real function name is CParamsManager::GetParamsInstance
+            // Non-entity IParamsManager: prefer signature detour; secondary vtable offsets remain below.
+            // Linux signature matches main implementation (this-adjusted call via thunk).
+            // Returns a native params pointer (return=int on x86).
+            "CParamsManager::GetParamsInstance_Client"
+            {
+                "signature" "CParamsManager::GetParamsInstance_Client"
+                "callconv" "thiscall"
+                "return" "int"
+                "this" "address"
+                "arguments"
+                {
+                    "handle"
+                    {
+                        "type" "int"
+                    }
+                }
+            }
+
+            "WeaponIDToClassname"
+            {
+                "signature" "WeaponIDToClassname"
+                "callconv" "cdecl"
+                "return" "charptr"
+                "this" "ignore"
+                "arguments"
+                {
+                    "weaponId"
+                    {
+                        "type" "int"
+                    }
+                }
+            }
+
+            // note: real function name is WeaponIDToClassname
+            "WeaponIDToClassname_Client"
+            {
+                "signature" "WeaponIDToClassname_Client"
+                "callconv" "cdecl"
+                "return" "charptr"
+                "this" "ignore"
+                "arguments"
+                {
+                    "weaponId"
+                    {
+                        "type" "int"
+                    }
+                }
+            }
+
+            "ClassnameToWeaponID"
+            {
+                "signature" "ClassnameToWeaponID"
+                "callconv" "cdecl"
+                "return" "int"
+                "this" "ignore"
+                "arguments"
+                {
+                    "classname"
+                    {
+                        "type" "charptr"
+                    }
+                }
+            }
+
+            // note: real function name is ClassnameToWeaponID
+            "ClassnameToWeaponID_Client"
+            {
+                "signature" "ClassnameToWeaponID_Client"
+                "callconv" "cdecl"
+                "return" "int"
+                "this" "ignore"
+                "arguments"
+                {
+                    "classname"
+                    {
+                        "type" "charptr"
+                    }
+                }
+            }
+
+            "AmmoIDToAmmoName"
+            {
+                "signature" "AmmoIDToAmmoName"
+                "callconv" "cdecl"
+                "return" "charptr"
+                "this" "ignore"
+                "arguments"
+                {
+                    "ammoId"
+                    {
+                        "type" "int"
+                    }
+                }
+            }
+
+            // note: real function name is AmmoIDToAmmoName
+            "AmmoIDToAmmoName_Client"
+            {
+                "signature" "AmmoIDToAmmoName_Client"
+                "callconv" "cdecl"
+                "return" "charptr"
+                "this" "ignore"
+                "arguments"
+                {
+                    "ammoId"
+                    {
+                        "type" "int"
+                    }
+                }
+            }
+
+            // note: real function name is AmmoNameToAmmoID
+            "AmmoNameToAmmoID_Client"
+            {
+                "signature" "AmmoNameToAmmoID_Client"
+                "callconv" "cdecl"
+                "return" "int"
+                "this" "ignore"
+                "arguments"
+                {
+                    "ammoName"
+                    {
+                        "type" "charptr"
+                    }
+                }
+            }
+
+            "ItemIDToClassname"
+            {
+                "signature" "ItemIDToClassname"
+                "callconv" "cdecl"
+                "return" "charptr"
+                "this" "ignore"
+                "arguments"
+                {
+                    "itemId"
+                    {
+                        "type" "int"
+                    }
+                }
+            }
+
+            // note: real function name is ItemIDToClassname
+            "ItemIDToClassname_Client"
+            {
+                "signature" "ItemIDToClassname_Client"
+                "callconv" "cdecl"
+                "return" "charptr"
+                "this" "ignore"
+                "arguments"
+                {
+                    "itemId"
+                    {
+                        "type" "int"
+                    }
+                }
+            }
+
+            // Non-vtable in this gamedata: use detour even when called on a weapon entity.
+            "CBlackMesaBaseWeaponIronSights::ToggleIronSights"
+            {
+                "signature" "CBlackMesaBaseWeaponIronSights::ToggleIronSights"
+                "callconv" "thiscall"
+                "return" "bool"
+                "this" "entity"
+            }
+
+            // note: real function name is CBlackMesaBaseWeaponIronSights::ToggleIronSights
+            // Non-vtable in this gamedata: use detour even when called on a weapon entity.
+            // Client detour passes raw this address; entityclient is supported only for vtable hooks.
+            "CBlackMesaBaseWeaponIronSights::ToggleIronSights_Client"
+            {
+                "signature" "CBlackMesaBaseWeaponIronSights::ToggleIronSights_Client"
+                "callconv" "thiscall"
+                "return" "bool"
+                "this" "address"
+            }
+
+            // STATIC member: cdecl, no this. Returns weaponParams_t* (int on x86).
+            "weaponParams_t::GetWeaponInfo"
+            {
+                "signature" "weaponParams_t::GetWeaponInfo"
+                "callconv" "cdecl"
+                "return" "int"
+                "this" "ignore"
+                "arguments"
+                {
+                    "weaponId"
+                    {
+                        "type" "int"
+                    }
+                }
+            }
+
+            // note: real function name is weaponParams_t::GetWeaponInfo
+            // STATIC member: cdecl, no this. Returns weaponParams_t* (int on x86).
+            "weaponParams_t::GetWeaponInfo_Client"
+            {
+                "signature" "weaponParams_t::GetWeaponInfo_Client"
+                "callconv" "cdecl"
+                "return" "int"
+                "this" "ignore"
+                "arguments"
+                {
+                    "weaponId"
+                    {
+                        "type" "int"
+                    }
+                }
+            }
+
+            // Returns a native manager pointer: return=int is pointer-sized for x86.
+            "GetParamsManager"
+            {
+                "signature" "GetParamsManager"
+                "callconv" "cdecl"
+                "return" "int"
+                "this" "ignore"
+            }
+
+            // note: real function name is GetParamsManager
+            // Returns a native manager pointer: return=int is pointer-sized for x86.
+            "GetParamsManager_Client"
+            {
+                "signature" "GetParamsManager_Client"
+                "callconv" "cdecl"
+                "return" "int"
+                "this" "ignore"
+            }
+
+            "CBlackMesaPlayer::GiveAllItems"
+            {
+                "signature" "CBlackMesaPlayer::GiveAllItems"
+                "callconv" "thiscall"
+                "return" "void"
+                "this" "entity"
+            }
+
+            // Returns a native manager pointer: return=int is pointer-sized for x86.
+            "GetAmmoDef"
+            {
+                "signature" "GetAmmoDef"
+                "callconv" "cdecl"
+                "return" "int"
+                "this" "ignore"
+            }
+
+            // note: real function name is GetAmmoDef
+            // Returns a native manager pointer: return=int is pointer-sized for x86.
+            "GetAmmoDef_Client"
+            {
+                "signature" "GetAmmoDef_Client"
+                "callconv" "cdecl"
+                "return" "int"
+                "this" "ignore"
+            }
+
+            "CAmmoDef::AddAmmoType"
+            {
+                "signature" "CAmmoDef::AddAmmoType"
+                "callconv" "thiscall"
+                "return" "void"
+                "this" "address"
+                "arguments"
+                {
+                    "name"
+                    {
+                        "type" "charptr"
+                    }
+                    "damageType"
+                    {
+                        "type" "int"
+                    }
+                    "tracerType"
+                    {
+                        "type" "int"
+                    }
+                    "playerDamageCvar"
+                    {
+                        "type" "charptr"
+                    }
+                    "npcDamageCvar"
+                    {
+                        "type" "charptr"
+                    }
+                    "maxCarryCvar"
+                    {
+                        "type" "charptr"
+                    }
+                    "physicsForceImpulse"
+                    {
+                        "type" "float"
+                    }
+                    "flags"
+                    {
+                        "type" "int"
+                    }
+                    "minSplashSize"
+                    {
+                        "type" "int"
+                    }
+                    "maxSplashSize"
+                    {
+                        "type" "int"
+                    }
+                }
+            }
+
+            // note: real function name is CAmmoDef::AddAmmoType
+            "CAmmoDef::AddAmmoType_Client"
+            {
+                "signature" "CAmmoDef::AddAmmoType_Client"
+                "callconv" "thiscall"
+                "return" "void"
+                "this" "address"
+                "arguments"
+                {
+                    "name"
+                    {
+                        "type" "charptr"
+                    }
+                    "damageType"
+                    {
+                        "type" "int"
+                    }
+                    "tracerType"
+                    {
+                        "type" "int"
+                    }
+                    "playerDamageCvar"
+                    {
+                        "type" "charptr"
+                    }
+                    "npcDamageCvar"
+                    {
+                        "type" "charptr"
+                    }
+                    "maxCarryCvar"
+                    {
+                        "type" "charptr"
+                    }
+                    "physicsForceImpulse"
+                    {
+                        "type" "float"
+                    }
+                    "flags"
+                    {
+                        "type" "int"
+                    }
+                    "minSplashSize"
+                    {
+                        "type" "int"
+                    }
+                    "maxSplashSize"
+                    {
+                        "type" "int"
+                    }
+                }
+            }
+
+            // Free function; distinct from CBaseCombatCharacter::FireWeaponBullets.
+            "FireWeaponBullets"
+            {
+                "signature" "FireWeaponBullets"
+                "callconv" "cdecl"
+                "return" "void"
+                "this" "ignore"
+                "arguments"
+                {
+                    "combatCharacter"
+                    {
+                        "type" "cbaseentity"
+                    }
+                    "src"
+                    {
+                        "type" "vectorptr"
+                    }
+                    "angles"
+                    {
+                        "type" "vectorptr"
+                    }
+                    "weaponId"
+                    {
+                        "type" "int"
+                    }
+                    "attackMode"
+                    {
+                        "type" "int"
+                    }
+                    "seedOrFlags"
+                    {
+                        "type" "int"
+                    }
+                }
+            }
+
+            // HUD / client mode object is NOT a C_BaseEntity; use a detour.
+            "CHudBaseAmmo::Paint"
+            {
+                "signature" "CHudBaseAmmo::Paint"
+                "callconv" "thiscall"
+                "return" "void"
+                "this" "address"
+            }
+
+            // Standard Source helper used by ClientModeBlackMesaNormal pickup color correction.
+            // this = CInterpolatedValue object embedded in ClientModeBlackMesaNormal.
+            "CInterpolatedValue::Init"
+            {
+                "signature" "CInterpolatedValue::Init"
+                "callconv" "thiscall"
+                "return" "void"
+                "this" "address"
+                "arguments"
+                {
+                    "startValue"
+                    {
+                        "type" "float"
+                    }
+                    "endValue"
+                    {
+                        "type" "float"
+                    }
+                    "interpTime"
+                    {
+                        "type" "float"
+                    }
+                    "interpType"
+                    {
+                        "type" "int"
+                    }
+                }
+            }
+
+            // HUD / client mode object is NOT a C_BaseEntity; use a detour.
+            "ClientModeBlackMesaNormal::FireGameEvent"
+            {
+                "signature" "ClientModeBlackMesaNormal::FireGameEvent"
+                "callconv" "thiscall"
+                "return" "void"
+                "this" "address"
+                "arguments"
+                {
+                    "event"
+                    {
+                        "type" "objectptr"
+                    }
+                }
+            }
+
+            // HUD / client mode object is NOT a C_BaseEntity; use a detour.
+            "CHudBootUpSequence::FireGameEvent"
+            {
+                "signature" "CHudBootUpSequence::FireGameEvent"
+                "callconv" "thiscall"
+                "return" "void"
+                "this" "address"
+                "arguments"
+                {
+                    "event"
+                    {
+                        "type" "objectptr"
+                    }
+                }
+            }
+
+            // HUD / client mode object is NOT a C_BaseEntity; use a detour.
+            "CLJHudBootUpSequence::FireGameEvent"
+            {
+                "signature" "CLJHudBootUpSequence::FireGameEvent"
+                "callconv" "thiscall"
+                "return" "void"
+                "this" "address"
+                "arguments"
+                {
+                    "event"
+                    {
+                        "type" "objectptr"
+                    }
+                }
+            }
+
+            // HUD / client mode object is NOT a C_BaseEntity; use a detour.
+            "CHudItemPickup::FireGameEvent"
+            {
+                "signature" "CHudItemPickup::FireGameEvent"
+                "callconv" "thiscall"
+                "return" "void"
+                "this" "address"
+                "arguments"
+                {
+                    "event"
+                    {
+                        "type" "objectptr"
+                    }
+                }
+            }
+
+            // FIXME: argument semantics and return should be runtime-verified.
+            // This DHooks entry describes the Windows ABI. Linux is cdecl (this, float *, float *).
+            "Crossbow_MouseSensitivity"
+            {
+                "signature" "Crossbow_MouseSensitivity"
+                "callconv" "stdcall"
+                "return" "void"
+                "this" "ignore"
+                "arguments"
+                {
+                    "mouseX"
+                    {
+                        "type" "objectptr"
+                    }
+                    "mouseY"
+                    {
+                        "type" "objectptr"
+                    }
+                }
+            }
+
+            // FIXME: argument semantics and return should be runtime-verified.
+            "Crossbow_SteamInputLook"
+            {
+                "signature" "Crossbow_SteamInputLook"
+                "callconv" "thiscall"
+                "return" "void"
+                "this" "address"
+                "arguments"
+                {
+                    "arg1"
+                    {
+                        "type" "objectptr"
+                    }
+                    "arg2"
+                    {
+                        "type" "objectptr"
+                    }
+                    "arg3"
+                    {
+                        "type" "int"
+                    }
+                }
+            }
+
+            // HUD-cache wrapper uses a global cache, NOT an entity virtual function.
+            "HudImageCache_GetTextureID"
+            {
+                "signature" "HudImageCache_GetTextureID"
+                "callconv" "cdecl"
+                "return" "int"
+                "this" "ignore"
+                "arguments"
+                {
+                    "category"
+                    {
+                        "type" "int"
+                    }
+                    "id"
+                    {
+                        "type" "int"
+                    }
+                }
+            }
+
+            // HUD-cache wrapper uses a global cache, NOT an entity virtual function.
+            "HudImageCache_GetScale"
+            {
+                "signature" "HudImageCache_GetScale"
+                "callconv" "cdecl"
+                "return" "void"
+                "this" "ignore"
+                "arguments"
+                {
+                    "category"
+                    {
+                        "type" "int"
+                    }
+                    "id"
+                    {
+                        "type" "int"
+                    }
+                    "outScaleX"
+                    {
+                        "type" "objectptr"
+                    }
+                    "outScaleY"
+                    {
+                        "type" "objectptr"
+                    }
+                }
+            }
+
+            "AmmoNameToAmmoID"
+            {
+                "signature" "AmmoNameToAmmoID"
+                "callconv" "cdecl"
+                "return" "int"
+                "this" "ignore"
+                "arguments"
+                {
+                    "ammoName"
+                    {
+                        "type" "charptr"
+                    }
+                }
+            }
+
+            "ClassnameToItemID"
+            {
+                "signature" "ClassnameToItemID"
+                "callconv" "cdecl"
+                "return" "int"
+                "this" "ignore"
+                "arguments"
+                {
+                    "classname"
+                    {
+                        "type" "charptr"
+                    }
+                }
+            }
+
+        }
+
+        "Offsets"
+        {
+            "CBlackMesaPlayer::ForcedWeaponDeployID"
+            {
+                //how to find: CanPlayPickupAnimation -> getter 0x104760B0, reads player + 0x1528 (unchanged)
+                "windows" "5416" // inspected getter: this + 0x1528
+                "linux" "5436" // ELF symbol getter: this + 0x153c
+            }
+            // CBasePickup derivatives: CWeaponPickup / CAmmoPickup. Client C_BasePickup vtable is different; do not reuse.
+            "CBasePickup::GetItemID"
+            {
+                "windows" "235"
+                "linux" "236"
+            }
+            // Windows client C_BaseCombatWeapon::GetWeaponID at slot 227.
+            "CBaseCombatWeapon::GetWeaponID"
+            {
+                "windows" "235"
+                "linux" "236"
+            }
+            // note: real function name is CBaseCombatWeapon::GetWeaponID
+            "CBaseCombatWeapon::GetWeaponID_Client"
+            {
+                "windows" "227"
+                "linux" "292" // [vtable + 0x490]
+            }
+            // Only CWeaponPickup, not CAmmoPickup.
+            "CWeaponPickup::GetWeaponID"
+            {
+                "windows" "239"
+                "linux" "240"
+            }
+            // CWeaponPickup virtual GetAmmoCount.
+            "CWeaponPickup::GetAmmoCount"
+            {
+                "windows" "240"
+                "linux" "241"
+            }
+            // CWeaponPickup virtual GetAmmoID.
+            "CWeaponPickup::GetAmmoID"
+            {
+                "windows" "241"
+                "linux" "242"
+            }
+            // CAmmoPickup virtual GetAmmoCount.
+            "CAmmoPickup::GetAmmoCount"
+            {
+                "windows" "239"
+                "linux" "240"
+            }
+            // CAmmoPickup virtual GetAmmoID.
+            "CAmmoPickup::GetAmmoID"
+            {
+                "windows" "240"
+                "linux" "241"
+            }
+            // Derived weapon deploy. Base CBaseCombatWeapon may differ.
+            "CBlackMesaBaseWeapon::Deploy"
+            {
+                "windows" "268"
+                "linux" "269"
+            }
+            // Client uses C_BlackMesaBaseWeaponIronSights.
+            "CBlackMesaBaseWeaponIronSights::ItemPostFrame"
+            {
+                "windows" "279"
+                "linux" "280"
+            }
+            // note: real function name is CBlackMesaBaseWeaponIronSights::ItemPostFrame
+            "CBlackMesaBaseWeaponIronSights::ItemPostFrame_Client"
+            {
+                "windows" "271"
+                "linux" "336"
+            }
+            "CBlackMesaBaseWeapon::Operator_HandleAnimEvent"
+            {
+                "windows" "387"
+                "linux" "388"
+            }
+            "CBlackMesaBaseWeapon::CanPlayPickupAnimation"
+            {
+                "windows" "408"
+                "linux" "409"
+            }
+            "CBlackMesaPlayer::BumpWeapon"
+            {
+                "windows" "416"
+                "linux" "417"
+            }
+
+            // Verified from CBlackMesaPlayer::BumpWeapon call sites:
+            // Windows: [vtable + 0x170] => 0x170 / 4 = slot 92.
+            // Linux:   [vtable + 0x174] => 0x174 / 4 = slot 93.
+            "CGameRules::CanHavePlayerItem"
+            {
+                //how to find: CGameRules RTTI -> primary vftable 0x1062533c, func 0x101aa960; count zero-based slots (4 bytes each)
+                "windows" "92"
+                "linux" "93" // was 89 before the four new CGameRules slots
+            }
+            // Client C_BasePlayer/C_BlackMesaPlayer slot confirmed.
+            "CBasePlayer::QuickSwitchFire_Step1"
+            {
+                "windows" "420"
+                "linux" "421"
+            }
+            // note: real function name is CBasePlayer::QuickSwitchFire_Step1
+            "CBasePlayer::QuickSwitchFire_Step1_Client"
+            {
+                "windows" "254"
+                "linux" "320"
+            }
+            // Client C_BasePlayer/C_BlackMesaPlayer slot confirmed.
+            "CBasePlayer::QuickSwitchFire_Step2"
+            {
+                "windows" "421"
+                "linux" "422"
+            }
+            // note: real function name is CBasePlayer::QuickSwitchFire_Step2
+            "CBasePlayer::QuickSwitchFire_Step2_Client"
+            {
+                "windows" "255"
+                "linux" "321"
+            }
+            "CNPC_Human_Security::NPC_TranslateActivity"
+            {
+                "windows" "276"
+                "linux" "277"
+            }
+            // Client C_BaseCombatCharacter slot confirmed.
+            "CBaseCombatCharacter::FireWeaponBullets"
+            {
+                "windows" "307"
+                "linux" "308"
+            }
+            // note: real function name is CBaseCombatCharacter::FireWeaponBullets
+            "CBaseCombatCharacter::FireWeaponBullets_Client"
+            {
+                "windows" "237"
+                "linux" "303"
+            }
+            // Verified secondary IParamsManager vtable at object+12, NOT primary CParamsManager vtable. Windows: direct method at slot 4; Linux: this-adjusting thunk at slot 5.
+            "CParamsManager::GetParamsInstanceHandle"
+            {
+                "windows" "4"
+                "linux" "5"
+            }
+            // note: real function name is CParamsManager::GetParamsInstanceHandle
+            "CParamsManager::GetParamsInstanceHandle_Client"
+            {
+                "windows" "4"
+                "linux" "5"
+            }
+            // Verified secondary IParamsManager vtable at object+12, NOT primary CParamsManager vtable. Windows: direct method at slot 5; Linux: this-adjusting thunk at slot 6.
+            "CParamsManager::GetParamsInstance"
+            {
+                "windows" "5"
+                "linux" "6"
+            }
+            // note: real function name is CParamsManager::GetParamsInstance
+            "CParamsManager::GetParamsInstance_Client"
+            {
+                "windows" "5"
+                "linux" "6"
+            }
+            // Offsets are relative to the adjusted `this` received specifically by
+            // ClientModeBlackMesaNormal::FireGameEvent. Do not apply them to an arbitrary
+            // full ClientModeBlackMesaNormal pointer without the same this-adjustment.
+            "ClientModeBlackMesaNormal::BatteryColorCorrectionInterpolator"
+            {
+                //how to find: ClientModeBlackMesaNormal::FireGameEvent ("item_pickup"), CInterpolatedValue::Init this + 0x538; shifted by +8 in this client
+                "windows" "1336" // 0x538
+                "linux" "2364" // 0x93c; the Linux body receives the full object
+            }
+            "ClientModeBlackMesaNormal::MedkitColorCorrectionInterpolator"
+            {
+                //how to find: ClientModeBlackMesaNormal::FireGameEvent ("item_pickup"), CInterpolatedValue::Init this + 0x554; shifted by +8 in this client
+                "windows" "1364" // 0x554
+                "linux" "2392" // 0x958; the Linux body receives the full object
+            }
+
+            // Legacy range-check locations below are retained as diagnostic offsets.
+            // The actual SourceScramble payloads live in MemPatches.
+            // Range check instruction: cmp ecx,0x0F; original bytes at hook+0x30: 83 F9 0F
+            "HudBaseAmmo_Paint_WeaponMax_Cmp"
+            {
+                "windows" "48"
+            }
+            // Immediate byte of cmp.; original bytes at hook+0x32: 0F
+            "HudBaseAmmo_Paint_WeaponMax_Immediate"
+            {
+                "windows" "50"
+            }
+            // Weapon ID cmp eax,0x0F; original bytes at hook+0xD7: 83 F8 0F
+            "HudItemPickup_FireGameEvent_WeaponMax_Cmp"
+            {
+                "windows" "215"
+            }
+            // Weapon max immediate byte.; original bytes at hook+0xD9: 0F
+            "HudItemPickup_FireGameEvent_WeaponMax_Immediate"
+            {
+                "windows" "217"
+            }
+            // Ammo ID cmp eax,0x0F; original bytes at hook+0xF7: 83 F8 0F
+            "HudItemPickup_FireGameEvent_AmmoMax_Cmp"
+            {
+                "windows" "247"
+            }
+            // Ammo max immediate byte.; original bytes at hook+0xF9: 0F
+            "HudItemPickup_FireGameEvent_AmmoMax_Immediate"
+            {
+                "windows" "249"
+            }
+            // Item ID cmp eax,0x1D; original bytes at hook+0x114: 83 F8 1D
+            "HudItemPickup_FireGameEvent_ItemMax_Cmp"
+            {
+                "windows" "276"
+            }
+            // Item max immediate byte.; original bytes at hook+0x116: 1D
+            "HudItemPickup_FireGameEvent_ItemMax_Immediate"
+            {
+                "windows" "278"
+            }
+        }
+
+        // Addresses used by Pickups Schema server-side helper calls.
+        "Addresses"
+        {
+            "ClientMode_EventPlayer_Rel32"
+            {
+                "windows"
+                {
+                    "signature" "ClientModeBlackMesaNormal::FireGameEvent"
+                    "offset" "83"
+                }
+                "linux"
+                {
+                    "signature" "ClientModeBlackMesaNormal::FireGameEvent"
+                    "offset" "118"
+                }
+            }
+            "ClientMode_ViewPlayer_Rel32"
+            {
+                "windows"
+                {
+                    "signature" "ClientModeBlackMesaNormal::FireGameEvent"
+                    "offset" "121"
+                }
+                "linux"
+                {
+                    "signature" "ClientModeBlackMesaNormal::FireGameEvent"
+                    "offset" "177"
+                }
+            }
+            "Crossbow_GetLocalPlayer_WindowsRel32"
+            {
+                "windows"
+                {
+                    "signature" "Crossbow_MouseSensitivity"
+                    "offset" "46"
+                }
+            }
+            // Linux keeps the same call in Crossbow_MouseSensitivity: +0x2C is E8 <rel32>.
+            "Crossbow_GetLocalPlayer_LinuxRel32"
+            {
+                "linux"
+                {
+                    "signature" "Crossbow_MouseSensitivity"
+                    "offset" "45" // 0x2D
+                }
+            }
+            // Windows CBlackMesaPlayer::BumpWeapon contains:
+            //   +0x57: E8 <rel32>  -> UTIL_ItemCanBeTouchedByPlayer
+            // This address intentionally points to the 4-byte rel32 operand at +0x58,
+            // NOT to the final function. Decode it as:
+            //   target = rel32Address + 4 + *(int32_t *)rel32Address
+            "UTIL_ItemCanBeTouchedByPlayer_WindowsRel32"
+            {
+                "windows"
+                {
+                    "signature" "CBlackMesaPlayer::BumpWeapon"
+                    "offset" "88" // 0x58
+                }
+            }
+
+            // Linux finds the helper by its own byte pattern. This resolves to the actual
+            // UTIL_ItemCanBeTouchedByPlayer function address, not a rel32 operand.
+            "UTIL_ItemCanBeTouchedByPlayer_LinuxAddress"
+            {
+                "linux"
+                {
+                    "signature" "UTIL_ItemCanBeTouchedByPlayer_Linux"
+                }
+            }
+        }
+
+        // SourceScramble patches. These only remove legacy upper-ID limits;
+        // lower validity semantics are preserved:
+        //   weapon/item IDs >= 0, ammo IDs > 0.
+        // The schema hooks still decide whether an ID actually exists and has an icon.
+        "MemPatches"
+        {
+            "CHudBaseAmmo::Paint::AmmoIDValidity"
+            {
+                "signature" "CHudBaseAmmo::Paint"
+                "windows"
+                {
+                    // Original:
+                    //   lea ecx,[eax-1]
+                    //   cmp ecx,0x0F
+                    //   ja  skip_icon
+                    // Replacement:
+                    //   test eax,eax
+                    //   jle skip_icon
+                    //   nop * 4
+                    "offset" "2Dh"
+                    "verify" "\x8D\x48\xFF\x83\xF9\x0F\x0F\x87\xCC\x00\x00\x00"
+                    "patch"  "\x85\xC0\x0F\x8E\xD0\x00\x00\x00\x90\x90\x90\x90"
+                }
+                "linux"
+                {
+                    "offset" "36h"
+                    "verify" "\x8D\x50\xFF\x83\xFA\x0F\x0F\x86"
+                    "patch" "\x8D\x50\xFF\x85\xC0\x90\x0F\x8F"
+                }
+            }
+
+            "CHudItemPickup::FireGameEvent::WeaponIDValidity"
+            {
+                "signature" "CHudItemPickup::FireGameEvent"
+                "windows"
+                {
+                    // Original: cmp eax,15 / ja -> ammo branch
+                    // Replacement: test eax,eax / js -> ammo branch / nop
+                    "offset" "D7h"
+                    "verify" "\x83\xF8\x0F\x77\x15"
+                    "patch"  "\x85\xC0\x78\x16\x90"
+                }
+                "linux"
+                {
+                    "offset" "125h"
+                    "verify" "\x83\x7D\xE0\x0F\x76"
+                    "patch" "\x83\x7D\xE0\x00\x7D"
+                }
+            }
+
+            "CHudItemPickup::FireGameEvent::AmmoIDValidity"
+            {
+                "signature" "CHudItemPickup::FireGameEvent"
+                "windows"
+                {
+                    // Original: lea eax,[ecx-1] / cmp eax,15 / ja -> item branch
+                    // Replacement: test ecx,ecx / jle -> item branch
+                    "offset" "F4h"
+                    "verify" "\x8D\x41\xFF\x83\xF8\x0F\x77\x15"
+                    "patch"  "\x85\xC9\x0F\x8E\x15\x00\x00\x00"
+                }
+                "linux"
+                {
+                    "offset" "12Bh"
+                    "verify" "\x8B\x45\xDC\x83\xE8\x01\x83\xF8\x0F\x76"
+                    "patch" "\x8B\x45\xDC\x85\xC0\x90\x90\x90\x90\x7F"
+                }
+            }
+
+            "CHudItemPickup::FireGameEvent::ItemIDValidity"
+            {
+                "signature" "CHudItemPickup::FireGameEvent"
+                "windows"
+                {
+                    // Original: cmp eax,29 / ja -> end
+                    // Replacement: test eax,eax / js -> end / nop
+                    "offset" "114h"
+                    "verify" "\x83\xF8\x1D\x77\x0D"
+                    "patch"  "\x85\xC0\x78\x0E\x90"
+                }
+                "linux"
+                {
+                    "offset" "136h"
+                    "verify" "\x83\x7D\xD8\x1D\x0F\x87"
+                    "patch" "\x83\x7D\xD8\x00\x0F\x8C"
+                }
+            }
+        }
+
+        "Signatures"
+        {
+            // CBasePlayer::QuickSwitchFire_Step1
+            // WINDOWS SERVER entry VA 0x1012DE10 (RVA 0x0012DE10)
+            // Windows original bytes: 53 56 8B F1 57 F7 86 D8 0A 00 00 00 00 00 04 74 70 E8
+            // Windows signature:    53 56 8B F1 57 F7 86 D8 0A 00 00 00 00 00 04 74 ?? E8
+            "CBasePlayer::QuickSwitchFire_Step1"
+            {
+                "library" "server"
+                "windows" "\x53\x56\x8B\xF1\x57\xF7\x86\xD8\x0A\x00\x00\x00\x00\x00\x04\x74\x2A\xE8"
+                // Linux server.so RVA 0x2ADE90 _ZN11CBasePlayer21QuickSwitchFire_Step1Ev
+                "linux"   "\x55\x89\xE5\x57\x56\x53\x83\xEC\x2C\x8B\x75\x08\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\x8B\x86\xEC\x0A\x00\x00"
+            }
+
+            // CBasePlayer::QuickSwitchFire_Step1
+            // CLIENT entry VA 0x1007AFE0 (RVA 0x0007AFE0)
+            // Windows original bytes: 56 8B F1 57 F7 86 88 12 00 00 00 00 00 04 74 44 8B 06
+            // Windows signature:    56 8B F1 57 F7 86 88 12 00 00 00 00 00 04 74 ?? 8B 06
+            // note: real function name is CBasePlayer::QuickSwitchFire_Step1
+            "CBasePlayer::QuickSwitchFire_Step1_Client"
+            {
+                "library" "client"
+                "windows" "\x56\x8B\xF1\x57\xF7\x86\x88\x12\x00\x00\x00\x00\x00\x04\x74\x2A\x8B\x06"
+                // Linux client.so RVA 0x270260
+                "linux"   "\x55\x89\xE5\x57\x56\x53\x83\xEC\x1C\x8B\x75\x08\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\x8B\x86\x6C\x12\x00\x00"
+            }
+
+            // CBasePlayer::QuickSwitchFire_Step2
+            // WINDOWS SERVER entry VA 0x1012DF20 (RVA 0x0012DF20)
+            // Windows original bytes: 57 8B F9 F7 87 D8 0A 00 00 00 00 00 0C 0F 85 9E 00 00
+            // Windows signature:    57 8B F9 F7 87 D8 0A 00 00 00 00 00 0C 0F 85 ?? ?? ??
+            "CBasePlayer::QuickSwitchFire_Step2"
+            {
+                "library" "server"
+                "windows" "\x57\x8B\xF9\xF7\x87\xD8\x0A\x00\x00\x00\x00\x00\x0C\x0F\x85\x2A\x2A\x2A"
+                // Linux server.so RVA 0x2AE270 _ZN11CBasePlayer21QuickSwitchFire_Step2Ev
+                "linux"   "\x55\x89\xE5\x57\x56\x53\x83\xEC\x2C\x8B\x75\x08\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\xF7\x86\xEC\x0A\x00\x00\x00\x00\x00\x0C"
+            }
+
+            // CBasePlayer::QuickSwitchFire_Step2
+            // CLIENT entry VA 0x1007B090 (RVA 0x0007B090)
+            // Windows original bytes: 56 8B F1 F7 86 88 12 00 00 00 00 00 0C 75 68 83 BE 8C
+            // Windows signature:    56 8B F1 F7 86 88 12 00 00 00 00 00 0C 75 ?? 83 BE 8C
+            // note: real function name is CBasePlayer::QuickSwitchFire_Step2
+            "CBasePlayer::QuickSwitchFire_Step2_Client"
+            {
+                "library" "client"
+                "windows" "\x56\x8B\xF1\xF7\x86\x88\x12\x00\x00\x00\x00\x00\x0C\x75\x2A\x83\xBE\x8C"
+                // Linux client.so RVA 0x270380
+                "linux"   "\x55\x89\xE5\x57\x56\x53\x83\xEC\x1C\x8B\x75\x08\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\xF7\x86\x6C\x12\x00\x00\x00\x00\x00\x0C"
+            }
+
+            // CBlackMesaBaseWeaponIronSights::ItemPostFrame
+            // WINDOWS SERVER entry VA 0x104907D0 (RVA 0x004907D0)
+            // Windows original bytes: 55 8B EC 83 EC 0C 56 57 8B F1 E8 61 E8 FF FF 8B F8 85
+            // Windows signature:    55 8B EC 83 EC 0C 56 57 8B F1 E8 ?? ?? ?? ?? 8B F8 85
+            "CBlackMesaBaseWeaponIronSights::ItemPostFrame"
+            {
+                "library" "server"
+                "windows" "\x55\x8B\xEC\x83\xEC\x0C\x56\x57\x8B\xF1\xE8\x2A\x2A\x2A\x2A\x8B\xF8\x85"
+                // Linux server.so RVA 0x32EFF0 _ZN30CBlackMesaBaseWeaponIronSights13ItemPostFrameEv
+                "linux"   "\x55\x89\xE5\x57\x56\x53\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\x83\xEC\x3C\x8B\x75\x08\x89\x34\x24\xE8\x2A\x2A\x2A\x2A\x85\xC0\x89\xC7\x74\x51"
+            }
+
+            // CBlackMesaBaseWeaponIronSights::ItemPostFrame
+            // CLIENT entry VA 0x10298E20 (RVA 0x00298E20)
+            // Windows original bytes: 56 57 8B F1 E8 87 E8 FF FF 8B F8 85 FF 0F 84 CA 00 00 00 8B 16 8B CE 8B 92 44
+            // Windows signature:    56 57 8B F1 E8 ?? ?? ?? ?? 8B F8 85 FF 0F 84 ?? ?? ?? ?? 8B 16 8B CE 8B 92 44
+            // note: real function name is CBlackMesaBaseWeaponIronSights::ItemPostFrame
+            "CBlackMesaBaseWeaponIronSights::ItemPostFrame_Client"
+            {
+                "library" "client"
+                "windows" "\x56\x57\x8B\xF1\xE8\x2A\x2A\x2A\x2A\x8B\xF8\x85\xFF\x0F\x84\x2A\x2A\x2A\x2A\x8B\x16\x8B\xCE\x8B\x92\x44"
+                // Linux client.so RVA 0x2C99D0
+                "linux"   "\x55\x89\xE5\x57\x56\x53\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\x83\xEC\x1C\x8B\x75\x08\x89\x34\x24\xE8\x2A\x2A\x2A\x2A\x85\xC0\x89\xC7\x74\x73"
+            }
+
+            // CNPC_Human_Security::NPC_TranslateActivity
+            // WINDOWS SERVER entry VA 0x103B8E60 (RVA 0x003B8E60)
+            // Windows original bytes: 55 8B EC 56 57 8B 7D 08 8B F1 83 FF 45 75 0B A1 D4 01
+            // Windows signature:    55 8B EC 56 57 8B 7D 08 8B F1 83 FF 45 75 ?? A1 ?? ??
+            "CNPC_Human_Security::NPC_TranslateActivity"
+            {
+                "library" "server"
+                "windows" "\x55\x8B\xEC\x56\x57\x8B\x7D\x08\x8B\xF1\x83\xFF\x45\x75\x2A\xA1\x2A\x2A"
+                // Linux server.so RVA 0x7494D0 _ZN19CNPC_Human_Security21NPC_TranslateActivityE8Activity
+                "linux"   "\x55\x89\xE5\x57\x56\x53\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\x83\xEC\x1C\x8B\x7D\x0C\x8B\x75\x08\x83\xFF\x45"
+            }
+
+            // CBlackMesaBaseWeapon::Operator_HandleAnimEvent
+            // WINDOWS SERVER entry VA 0x1048F580 (RVA 0x0048F580)
+            // Windows original bytes: 55 8B EC 56 57 8B 7D 08 8B F1 F7 47 10 00 04 00 00 0F
+            // Windows signature:    55 8B EC 56 57 8B 7D 08 8B F1 F7 47 10 00 04 00 00 0F
+            "CBlackMesaBaseWeapon::Operator_HandleAnimEvent"
+            {
+                "library" "server"
+                "windows" "\x55\x8B\xEC\x56\x57\x8B\x7D\x08\x8B\xF1\xF7\x47\x10\x00\x04\x00\x00\x0F"
+                // Linux server.so RVA 0x32D270 _ZN20CBlackMesaBaseWeapon24Operator_HandleAnimEventEP11animevent_tP20CBaseCombatCharacter
+                "linux"   "\x55\x89\xE5\x57\x56\x53\x83\xEC\x2C\x8B\x7D\x0C\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\x8B\x75\x08\xF6\x47\x11\x04"
+            }
+
+            // CBlackMesaBaseWeapon::CanPlayPickupAnimation
+            // WINDOWS SERVER entry VA 0x1048E8C0 (RVA 0x0048E8C0)
+            // Windows original bytes: 53 57 8B F9 E8 67 68 C7 FF 8B D8 85 DB 0F 84 BA 00 00 00 8B 13 8B CB 8B 92 5C
+            // Windows signature:    53 57 8B F9 E8 ?? ?? ?? ?? 8B D8 85 DB 0F 84 ?? ?? ?? ?? 8B 13 8B CB 8B 92 5C
+            "CBlackMesaBaseWeapon::CanPlayPickupAnimation"
+            {
+                "library" "server"
+                "windows" "\x53\x57\x8B\xF9\xE8\x2A\x2A\x2A\x2A\x8B\xD8\x85\xDB\x0F\x84\x2A\x2A\x2A\x2A\x8B\x13\x8B\xCB\x8B\x92\x5C"
+                // Linux server.so RVA 0x327C60 _ZNK20CBlackMesaBaseWeapon22CanPlayPickupAnimationEv
+                "linux"   "\x55\x89\xE5\x57\x56\x53\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\x83\xEC\x2C\x8B\x75\x08\x89\x34\x24\xE8\x2A\x2A\x2A\x2A\x85\xC0\x89\xC7\x74\x5B"
+            }
+
+            // CBlackMesaBaseWeapon::Deploy
+            // WINDOWS SERVER entry VA 0x1048E9A0 (RVA 0x0048E9A0)
+            // Windows original bytes: 55 8B EC 83 EC 08 56 57 8B F1 E8 81 67 C7 FF 8B F8 85
+            // Windows signature:    55 8B EC 83 EC 08 56 57 8B F1 E8 ?? ?? ?? ?? 8B F8 85
+            "CBlackMesaBaseWeapon::Deploy"
+            {
+                "library" "server"
+                "windows" "\x55\x8B\xEC\x83\xEC\x08\x56\x57\x8B\xF1\xE8\x2A\x2A\x2A\x2A\x8B\xF8\x85"
+                // Linux server.so RVA 0x32BBE0 _ZN20CBlackMesaBaseWeapon6DeployEv
+                "linux"   "\x55\x89\xE5\x57\x56\x53\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\x83\xEC\x2C\x8B\x75\x08\x89\x34\x24\xE8\x2A\x2A\x2A\x2A\x85\xC0\x89\xC7\x74\x0F\x8B\x00\x89\x3C\x24\xFF\x90\x60\x01\x00\x00\x84\xC0\x75\x0C\x83\xC4\x2C\x31\xC0"
+            }
+
+            // CBlackMesaPlayer::BumpWeapon
+            // WINDOWS SERVER entry VA 0x10472600 (RVA 0x00472600)
+            // Windows original bytes: 55 8B EC 53 57 8B 7D 08 8B D9 8B CF E8 1F 2B C9 FF 80 BB BA 06 00 00 00 0F 85 07 01 00 00 85 C0 0F 85 ED 00 00 00 8B 03 8B CB 57 8B 80 60 04 00 00 FF D0 84 C0 0F 84 D8 00 00 00 8B 0D CC C5 86 10 57 53 8B 01 8B 80 60 01 00 00 FF D0 84 C0 0F 84 BE 00 00 00 53 57 E8 F4 D3 D4 FF 83 C4 08 84 C0 0F 84 BE
+            // Windows signature:    55 8B EC 53 57 8B 7D 08 8B D9 8B CF E8 ?? ?? ?? ?? 80 BB BA 06 00 00 00 0F 85 ?? ?? ?? ?? 85 C0 0F 85 ?? ?? ?? ?? 8B 03 8B CB 57 8B 80 60 04 00 00 FF D0 84 C0 0F 84 ?? ?? ?? ?? 8B 0D ?? ?? ?? ?? 57 53 8B 01 8B 80 60 01 00 00 FF D0 84 C0 0F 84 ?? ?? ?? ?? 53 57 E8 ?? ?? ?? ?? 83 C4 08 84 C0 0F 84 ??
+            "CBlackMesaPlayer::BumpWeapon"
+            {
+                "library" "server"
+                //how to find: Ghidra func 0x10473c20, compare old DLL / Linux symbol; wildcard CALL rel32 and absolute addresses
+                "windows" "\x55\x8B\xEC\x53\x57\x8B\x7D\x08\x8B\xD9\x8B\xCF\xE8\x2A\x2A\x2A\x2A\x80\xBB\xBA\x06\x00\x00\x00\x0F\x85\x07\x01\x00\x00\x85\xC0\x0F\x85\xED\x00\x00\x00\x8B\x03"
+                // Linux server.so RVA 0x5F7EC0 _ZN16CBlackMesaPlayer10BumpWeaponEP17CBaseCombatWeapon
+                "linux"   "\x55\x89\xE5\x57\x56\x53\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\x83\xEC\x2C\x8B\x75\x0C\x8B\x7D\x08\x89\x34\x24\xE8\x2A\x2A\x2A\x2A\x0F\xB6\x97\xCE\x06\x00\x00\x84\xD2\x75\x10"
+            }
+
+            // UTIL_ItemCanBeTouchedByPlayer(CBaseEntity *, CBasePlayer *)
+            // Linux server entry VA 0x00934DE0. Windows is intentionally resolved
+            // from the direct E8 call inside CBlackMesaPlayer::BumpWeapon via Addresses.
+            // @_Z29UTIL_ItemCanBeTouchedByPlayerP11CBaseEntityP11CBasePlayer
+            "UTIL_ItemCanBeTouchedByPlayer_Linux"
+            {
+                "library" "server"
+                // Linux server.so RVA 0x937900 _Z29UTIL_ItemCanBeTouchedByPlayerP11CBaseEntityP11CBasePlayer
+                "linux"   "\x55\x89\xE5\x57\x56\x53\x81\xEC\x1C\x01\x00\x00\x8B\x45\x08\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\x8B\x75\x0C"
+            }
+
+            // CBaseCombatCharacter::FireWeaponBullets
+            // WINDOWS SERVER entry VA 0x1034DD80 (RVA 0x0034DD80)
+            // Windows original bytes: 53 8B DC 83 EC 08 83 E4 F0 83 C4 04 55 8B 6B 04 89 6C 24 04 8B EC 81 EC E8 00 00 00 56 57 FF 73 10 8B
+            // Windows signature:    53 8B DC 83 EC 08 83 E4 F0 83 C4 04 55 8B 6B 04 89 6C 24 04 8B EC 81 EC E8 00 00 00 56 57 FF 73 10 8B
+            "CBaseCombatCharacter::FireWeaponBullets"
+            {
+                "library" "server"
+                "windows" "\x53\x8B\xDC\x83\xEC\x08\x83\xE4\xF0\x83\xC4\x04\x55\x8B\x6B\x04\x89\x6C\x24\x04\x8B\xEC\x81\xEC\xE8\x00\x00\x00\x56\x57\xFF\x73\x10\x8B"
+                // Linux server.so RVA 0x31DA00 _ZN20CBaseCombatCharacter17FireWeaponBulletsERK6VectorRK6QAngleiii
+                "linux"   "\x55\x89\xE5\x57\x56\x53\x81\xEC\x6C\x09\x00\x00\x8B\x45\x08\xE8"
+            }
+
+            // CBaseCombatCharacter::FireWeaponBullets
+            // CLIENT entry VA 0x10231CF0 (RVA 0x00231CF0)
+            // Windows original bytes: 53 8B DC 83 EC 08 83 E4 F0 83 C4 04 55 8B 6B 04 89 6C 24 04 8B EC 81 EC E8 00 00 00 56 8B F1 8B 0D A4
+            // Windows signature:    53 8B DC 83 EC 08 83 E4 F0 83 C4 04 55 8B 6B 04 89 6C 24 04 8B EC 81 EC E8 00 00 00 56 8B F1 8B 0D ??
+            // note: real function name is CBaseCombatCharacter::FireWeaponBullets
+            "CBaseCombatCharacter::FireWeaponBullets_Client"
+            {
+                "library" "client"
+                "windows" "\x53\x8B\xDC\x83\xEC\x08\x83\xE4\xF0\x83\xC4\x04\x55\x8B\x6B\x04\x89\x6C\x24\x04\x8B\xEC\x81\xEC\xE8\x00\x00\x00\x56\x8B\xF1\x8B\x0D\x2A"
+                // Linux client.so RVA 0x2BC0C0
+                "linux"   "\x55\x89\xE5\x57\x56\x53\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\x81\xEC\x2C\x08\x00\x00\x8B\x45\x08"
+            }
+
+            // WeaponIDToClassname
+            // WINDOWS SERVER entry VA 0x102CFC40 (RVA 0x002CFC40)
+            // Windows original bytes: 55 8B EC 8B 45 08 83 F8 0F 77 09 8B 04 85 F8 EA 7E 10
+            // Windows signature:    55 8B EC 8B 45 08 83 F8 0F 77 ?? 8B 04 85 ?? ?? ?? ??
+            "WeaponIDToClassname"
+            {
+                "library" "server"
+                "windows" "\x55\x8B\xEC\x8B\x45\x08\x83\xF8\x0F\x77\x09\x8B\x04\x85\x2A\x2A\x2A\x2A\x5D\xC3\xB8\x2A\x2A\x2A\x2A\x5D\xC3"
+                // Linux server.so RVA 0x2E1060 _Z19WeaponIDToClassnamei
+                "linux"   "\x55\xE8\x2A\x2A\x2A\x2A\x81\xC1\x2A\x2A\x2A\x2A\x89\xE5\x8B\x55\x08\x83\xFA\x0F"
+            }
+
+            // WeaponIDToClassname
+            // CLIENT entry VA 0x10217CA0 (RVA 0x00217CA0)
+            // Windows original bytes: 55 8B EC 8B 45 08 83 F8 0F 77 09 8B 04 85 30 CC 55 10
+            // Windows signature:    55 8B EC 8B 45 08 83 F8 0F 77 ?? 8B 04 85 ?? ?? ?? ??
+            // note: real function name is WeaponIDToClassname
+            "WeaponIDToClassname_Client"
+            {
+                "library" "client"
+                "windows" "\x55\x8B\xEC\x8B\x45\x08\x83\xF8\x0F\x77\x2A\x8B\x04\x85\x2A\x2A\x2A\x2A"
+                // Linux client.so RVA 0x2971A0
+                "linux"   "\x55\xE8\x2A\x2A\x2A\x2A\x81\xC1\x2A\x2A\x2A\x2A\x89\xE5\x8B\x55\x08\x83\xFA\x0F"
+            }
+
+            // ClassnameToWeaponID
+            // WINDOWS SERVER entry VA 0x102CFB10 (RVA 0x002CFB10)
+            // Windows original bytes: 55 8B EC 56 57 8B 7D 08 33 F6 8D 9B 00 00 00 00 8B 0C B5 F8 EA 7E 10 8B C7 8D A4 24 00 00 00 00 8A 11 3A 10 75 1A 84 D2 74 12 8A 51 01 3A 50 01 75 0E 83 C1 02 83 C0 02 84 D2 75 E4 33 C0 EB 05 1B C0 83 C8 01 85 C0 74 0D 46 83 FE 10 7C C1 5F 83 C8 FF 5E 5D
+            // Windows signature:    55 8B EC 56 57 8B 7D 08 33 F6 8D 9B 00 00 00 00 8B 0C B5 ?? ?? ?? ?? 8B C7 8D A4 24 00 00 00 00 8A 11 3A 10 75 ?? 84 D2 74 ?? 8A 51 01 3A 50 01 75 ?? 83 C1 02 83 C0 02 84 D2 75 ?? 33 C0 EB ?? 1B C0 83 C8 01 85 C0 74 ?? 46 83 FE 10 7C ?? 5F 83 C8 FF 5E 5D
+            "ClassnameToWeaponID"
+            {
+                "library" "server"
+                "windows" "\x55\x8B\xEC\x56\x57\x8B\x7D\x08\x33\xF6\x8D\x9B\x00\x00\x00\x00\x8B\x0C\xB5\x2A\x2A\x2A\x2A\x8B\xC7\x8D\xA4\x24\x00\x00\x00\x00\x8A\x11\x3A\x10\x75\x2A\x84\xD2\x74\x2A\x8A\x51\x01\x3A\x50\x01\x75\x2A\x83\xC1\x02\x83\xC0\x02\x84\xD2\x75\x2A\x33\xC0\xEB\x2A\x1B\xC0\x83\xC8\x01\x85\xC0\x74\x2A\x46\x83\xFE\x10\x7C\x2A\x5F\x83\xC8\xFF\x5E\x5D"
+                // Linux server.so RVA 0x2E1090 _Z19ClassnameToWeaponIDPKc
+                "linux"   "\x55\x89\xE5\x57\x56\x31\xF6\x53\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\x83\xEC\x1C\x8B\x7D\x08\x8D\xB4\x26\x00\x00\x00\x00\x8B\x84\xB3\x2A\x2A\x2A\x2A\x89\x7C\x24\x04\x89\x04\x24\xE8\x2A\x2A\x2A\x2A\x85\xC0\x74\x19\x83\xC6\x01\x83\xFE\x10"
+            }
+
+            // ClassnameToWeaponID
+            // CLIENT entry VA 0x10217C20 (RVA 0x00217C20)
+            // Windows original bytes: 55 8B EC 56 57 8B 7D 08 33 F6 8D 9B 00 00 00 00 8B 0C B5 30 CC 55 10 8B C7 8D A4 24 00 00 00 00 8A 11 3A 10 75 1A 84 D2 74 12 8A 51 01 3A 50 01 75 0E 83 C1 02 83 C0 02 84 D2 75 E4 33 C0 EB 05 1B C0 83 C8 01 85 C0 74 0D 46 83 FE 10 7C C1 5F 83 C8 FF 5E 5D
+            // Windows signature:    55 8B EC 56 57 8B 7D 08 33 F6 8D 9B 00 00 00 00 8B 0C B5 ?? ?? ?? ?? 8B C7 8D A4 24 00 00 00 00 8A 11 3A 10 75 ?? 84 D2 74 ?? 8A 51 01 3A 50 01 75 ?? 83 C1 02 83 C0 02 84 D2 75 ?? 33 C0 EB ?? 1B C0 83 C8 01 85 C0 74 ?? 46 83 FE 10 7C ?? 5F 83 C8 FF 5E 5D
+            // note: real function name is ClassnameToWeaponID
+            "ClassnameToWeaponID_Client"
+            {
+                "library" "client"
+                "windows" "\x55\x8B\xEC\x56\x57\x8B\x7D\x08\x33\xF6\x8D\x9B\x00\x00\x00\x00\x8B\x0C\xB5\x2A\x2A\x2A\x2A\x8B\xC7\x8D\xA4\x24\x00\x00\x00\x00\x8A\x11\x3A\x10\x75\x2A\x84\xD2\x74\x2A\x8A\x51\x01\x3A\x50\x01\x75\x2A\x83\xC1\x02\x83\xC0\x02\x84\xD2\x75\x2A\x33\xC0\xEB\x2A\x1B\xC0\x83\xC8\x01\x85\xC0\x74\x2A\x46\x83\xFE\x10\x7C\x2A\x5F\x83\xC8\xFF\x5E\x5D"
+                // Linux client.so RVA 0x2971D0
+                "linux"   "\x55\x89\xE5\x57\x56\x31\xF6\x53\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\x83\xEC\x1C\x8B\x7D\x08\x8D\xB4\x26\x00\x00\x00\x00\x8B\x84\xB3\x2A\x2A\x2A\x2A\x89\x7C\x24\x04\x89\x04\x24\xE8\x2A\x2A\x2A\x2A\x85\xC0\x74\x19\x83\xC6\x01\x83\xFE\x10"
+            }
+
+            // AmmoIDToAmmoName
+            // WINDOWS SERVER entry VA 0x102CF830 (RVA 0x002CF830)
+            // Windows original bytes: 55 8B EC 8B 45 08 8D 48 FF 83 F9 0F 77 09 8B 04 85 B0
+            // Windows signature:    55 8B EC 8B 45 08 8D 48 FF 83 F9 0F 77 ?? 8B 04 85 ??
+            "AmmoIDToAmmoName"
+            {
+                "library" "server"
+                "windows" "\x55\x8B\xEC\x8B\x45\x08\x8D\x48\xFF\x83\xF9\x0F\x77\x2A\x8B\x04\x85\x2A"
+                // Linux server.so RVA 0x2E1180 _Z16AmmoIDToAmmoNamei
+                "linux"   "\x55\x89\xE5\x8B\x55\x08\x53\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\x8D\x4A\xFF"
+            }
+
+            // AmmoIDToAmmoName
+            // CLIENT entry VA 0x10217940 (RVA 0x00217940)
+            // Windows original bytes: 55 8B EC 8B 45 08 8D 48 FF 83 F9 0F 77 09 8B 04 85 E8
+            // Windows signature:    55 8B EC 8B 45 08 8D 48 FF 83 F9 0F 77 ?? 8B 04 85 ??
+            // note: real function name is AmmoIDToAmmoName
+            "AmmoIDToAmmoName_Client"
+            {
+                "library" "client"
+                "windows" "\x55\x8B\xEC\x8B\x45\x08\x8D\x48\xFF\x83\xF9\x0F\x77\x2A\x8B\x04\x85\x2A"
+                // Linux client.so RVA 0x2972C0
+                "linux"   "\x55\x89\xE5\x8B\x55\x08\x53\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\x8D\x4A\xFF"
+            }
+
+            // AmmoNameToAmmoID
+            // CLIENT entry VA 0x10217960 (RVA 0x00217960)
+            // Windows original bytes: 55 8B EC 56 57 8B 7D 08 33 F6 8D 9B 00 00 00 00 8B 0C B5 E8 CC 55 10 8B C7 8D A4 24 00 00 00 00 8A 11 3A 10 75 1A 84 D2 74 12 8A 51 01 3A 50 01 75 0E 83 C1 02 83 C0 02 84 D2 75 E4 33 C0 EB 05 1B C0 83 C8 01 85 C0 74 0D 46 83 FE 11 7C C1 5F 83 C8 FF 5E 5D
+            // Windows signature:    55 8B EC 56 57 8B 7D 08 33 F6 8D 9B 00 00 00 00 8B 0C B5 ?? ?? ?? ?? 8B C7 8D A4 24 00 00 00 00 8A 11 3A 10 75 ?? 84 D2 74 ?? 8A 51 01 3A 50 01 75 ?? 83 C1 02 83 C0 02 84 D2 75 ?? 33 C0 EB ?? 1B C0 83 C8 01 85 C0 74 ?? 46 83 FE 11 7C ?? 5F 83 C8 FF 5E 5D
+            // note: real function name is AmmoNameToAmmoID
+            "AmmoNameToAmmoID_Client"
+            {
+                "library" "client"
+                "windows" "\x55\x8B\xEC\x56\x57\x8B\x7D\x08\x33\xF6\x8D\x9B\x00\x00\x00\x00\x8B\x0C\xB5\x2A\x2A\x2A\x2A\x8B\xC7\x8D\xA4\x24\x00\x00\x00\x00\x8A\x11\x3A\x10\x75\x2A\x84\xD2\x74\x2A\x8A\x51\x01\x3A\x50\x01\x75\x2A\x83\xC1\x02\x83\xC0\x02\x84\xD2\x75\x2A\x33\xC0\xEB\x2A\x1B\xC0\x83\xC8\x01\x85\xC0\x74\x2A\x46\x83\xFE\x11\x7C\x2A\x5F\x83\xC8\xFF\x5E\x5D"
+                // Linux client.so RVA 0x2972F0
+                "linux"   "\x55\x89\xE5\x57\x56\x31\xF6\x53\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\x83\xEC\x1C\x8B\x7D\x08\x8D\xB4\x26\x00\x00\x00\x00\x8B\x84\xB3\x2A\x2A\x2A\x2A\x89\x7C\x24\x04\x89\x04\x24\xE8\x2A\x2A\x2A\x2A\x85\xC0\x74\x19\x83\xC6\x01\x83\xFE\x11"
+            }
+
+            // ItemIDToClassname
+            // WINDOWS SERVER entry VA 0x102CFC20 (RVA 0x002CFC20)
+            // Windows original bytes: 55 8B EC 8B 45 08 83 F8 1D 77 09 8B 04 85 38 EB 7E 10
+            // Windows signature:    55 8B EC 8B 45 08 83 F8 1D 77 ?? 8B 04 85 ?? ?? ?? ??
+            "ItemIDToClassname"
+            {
+                "library" "server"
+                "windows" "\x55\x8B\xEC\x8B\x45\x08\x83\xF8\x1D\x77\x2A\x8B\x04\x85\x2A\x2A\x2A\x2A"
+                // Linux server.so RVA 0x2E10F0 _Z17ItemIDToClassnamei
+                "linux"   "\x55\xE8\x2A\x2A\x2A\x2A\x81\xC1\x2A\x2A\x2A\x2A\x89\xE5\x8B\x55\x08\x83\xFA\x1D"
+            }
+
+            // ItemIDToClassname
+            // CLIENT entry VA 0x10217C80 (RVA 0x00217C80)
+            // Windows original bytes: 55 8B EC 8B 45 08 83 F8 1D 77 09 8B 04 85 70 CC 55 10
+            // Windows signature:    55 8B EC 8B 45 08 83 F8 1D 77 ?? 8B 04 85 ?? ?? ?? ??
+            // note: real function name is ItemIDToClassname
+            "ItemIDToClassname_Client"
+            {
+                "library" "client"
+                "windows" "\x55\x8B\xEC\x8B\x45\x08\x83\xF8\x1D\x77\x2A\x8B\x04\x85\x2A\x2A\x2A\x2A"
+                // Linux client.so RVA 0x297230
+                "linux"   "\x55\xE8\x2A\x2A\x2A\x2A\x81\xC1\x2A\x2A\x2A\x2A\x89\xE5\x8B\x55\x08\x83\xFA\x1D"
+            }
+
+            // CBlackMesaBaseWeaponIronSights::ToggleIronSights
+            // WINDOWS SERVER entry VA 0x10490B10 (RVA 0x00490B10)
+            // Windows original bytes: 55 8B EC 83 EC 14 56 57 8B F9 E8 21 E5 FF FF 8B F0 89
+            // Windows signature:    55 8B EC 83 EC 14 56 57 8B F9 E8 ?? ?? ?? ?? 8B F0 89
+            "CBlackMesaBaseWeaponIronSights::ToggleIronSights"
+            {
+                "library" "server"
+                "windows" "\x55\x8B\xEC\x83\xEC\x14\x56\x57\x8B\xF9\xE8\x2A\x2A\x2A\x2A\x8B\xF0\x89"
+                // Linux server.so RVA 0x32E510 _ZN30CBlackMesaBaseWeaponIronSights16ToggleIronSightsEv
+                "linux"   "\x55\x89\xE5\x57\x56\x53\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\x83\xEC\x4C\x8B\x75\x08\x89\x34\x24\xE8\x2A\x2A\x2A\x2A\x85\xC0\x89\xC7\x0F\x84\x2A\x2A\x2A\x2A\x8B\x06"
+            }
+
+            // CBlackMesaBaseWeaponIronSights::ToggleIronSights
+            // CLIENT entry VA 0x10298FB0 (RVA 0x00298FB0)
+            // Windows original bytes: 55 8B EC 83 EC 0C 56 57 8B F9 E8 F1 E6 FF FF 8B F0 89
+            // Windows signature:    55 8B EC 83 EC 0C 56 57 8B F9 E8 ?? ?? ?? ?? 8B F0 89
+            // note: real function name is CBlackMesaBaseWeaponIronSights::ToggleIronSights
+            "CBlackMesaBaseWeaponIronSights::ToggleIronSights_Client"
+            {
+                "library" "client"
+                "windows" "\x55\x8B\xEC\x83\xEC\x0C\x56\x57\x8B\xF9\xE8\x2A\x2A\x2A\x2A\x8B\xF0\x89"
+                // Linux client.so RVA 0x2C95E0
+                "linux"   "\x55\x89\xE5\x57\x56\x53\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\x83\xEC\x2C\x8B\x75\x08\x89\x34\x24\xE8\x2A\x2A\x2A\x2A\x85\xC0\x89\xC7\x0F\x84\x2A\x2A\x2A\x2A\x8B\x06"
+            }
+
+            // weaponParams_t::GetWeaponInfo
+            // WINDOWS SERVER entry VA 0x1046ED20 (RVA 0x0046ED20)
+            // Windows original bytes: 55 8B EC 80 3D 3C 50 0F 11 00 56 75 31 C6 05 3C 50 0F
+            // Windows signature:    55 8B EC 80 3D ?? ?? ?? ?? 00 56 75 ?? C6 05 ?? ?? ??
+            "weaponParams_t::GetWeaponInfo"
+            {
+                "library" "server"
+                "windows" "\x55\x8B\xEC\x80\x3D\x2A\x2A\x2A\x2A\x00\x56\x75\x2A\xC6\x05\x2A\x2A\x2A"
+                // Linux server.so RVA 0x318CA0 _ZN14weaponParams_t13GetWeaponInfoEi
+                "linux"   "\x55\x89\xE5\x57\x56\x53\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\x83\xEC\x1C\x80\xBB\x2A\x2A\x2A\x2A\x00\x75\x38"
+            }
+
+            // weaponParams_t::GetWeaponInfo
+            // CLIENT entry VA 0x1025BDA0 (RVA 0x0025BDA0)
+            // Windows original bytes: 55 8B EC 80 3D E4 8F 6E 10 00 56 75 31 C6 05 E4 8F 6E
+            // Windows signature:    55 8B EC 80 3D ?? ?? ?? ?? 00 56 75 ?? C6 05 ?? ?? ??
+            // note: real function name is weaponParams_t::GetWeaponInfo
+            "weaponParams_t::GetWeaponInfo_Client"
+            {
+                "library" "client"
+                "windows" "\x55\x8B\xEC\x80\x3D\x2A\x2A\x2A\x2A\x00\x56\x75\x2A\xC6\x05\x2A\x2A\x2A"
+                // Linux client.so RVA 0x2B58C0
+                "linux"   "\x55\x89\xE5\x57\x56\x53\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\x83\xEC\x1C\x80\xBB\x2A\x2A\x2A\x2A\x00\x75\x38"
+            }
+
+            // GetParamsManager
+            // WINDOWS SERVER entry VA 0x1046BEA0 (RVA 0x0046BEA0)
+            // Windows original bytes: A1 C8 4F 0F 11 A8 01 75 1F 83 C8 01 B9 78 4F 0F 11 A3 C8 4F 0F 11 E8 55 FA FF FF 68 C0 EE 5B 10 E8 A5 44 12 00 83 C4 04 B8 84 4F 0F 11 C3 CC CC 55 8B EC 57 8B F9
+            // Windows signature:    A1 ?? ?? ?? ?? A8 01 75 ?? 83 C8 01 B9 ?? ?? ?? ?? A3 ?? ?? ?? ?? E8 ?? ?? ?? ?? 68 ?? ?? ?? ?? E8 ?? ?? ?? ?? 83 C4 04 B8 ?? ?? ?? ?? C3 CC CC 55 8B EC 57 8B F9
+            "GetParamsManager"
+            {
+                "library" "server"
+                "windows" "\xA1\x2A\x2A\x2A\x2A\xA8\x01\x75\x2A\x83\xC8\x01\xB9\x2A\x2A\x2A\x2A\xA3\x2A\x2A\x2A\x2A\xE8\x2A\x2A\x2A\x2A\x68\x2A\x2A\x2A\x2A\xE8\x2A\x2A\x2A\x2A\x83\xC4\x04\xB8\x2A\x2A\x2A\x2A\xC3\xCC\xCC\x55\x8B\xEC\x57\x8B\xF9"
+                // Linux server.so RVA 0x315F00 _Z16GetParamsManagerv
+                "linux"   "\x55\x89\xE5\x57\x56\x53\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\x83\xEC\x1C\x80\xBB\x2A\x2A\x2A\x2A\x00\x74\x13\x83\xC4\x1C"
+            }
+
+            // GetParamsManager
+            // CLIENT entry VA 0x10258F10 (RVA 0x00258F10)
+            // Windows original bytes: A1 70 8F 6E 10 A8 01 75 1F 83 C8 01 B9 20 8F 6E 10 A3 70 8F 6E 10 E8 55 FA FF FF 68 90 67 40 10 E8 36 AC 17 00 83 C4 04 B8 2C 8F 6E 10 C3 CC CC 55 8B EC 57 8B F9
+            // Windows signature:    A1 ?? ?? ?? ?? A8 01 75 ?? 83 C8 01 B9 ?? ?? ?? ?? A3 ?? ?? ?? ?? E8 ?? ?? ?? ?? 68 ?? ?? ?? ?? E8 ?? ?? ?? ?? 83 C4 04 B8 ?? ?? ?? ?? C3 CC CC 55 8B EC 57 8B F9
+            // note: real function name is GetParamsManager
+            "GetParamsManager_Client"
+            {
+                "library" "client"
+                "windows" "\xA1\x2A\x2A\x2A\x2A\xA8\x01\x75\x2A\x83\xC8\x01\xB9\x2A\x2A\x2A\x2A\xA3\x2A\x2A\x2A\x2A\xE8\x2A\x2A\x2A\x2A\x68\x2A\x2A\x2A\x2A\xE8\x2A\x2A\x2A\x2A\x83\xC4\x04\xB8\x2A\x2A\x2A\x2A\xC3\xCC\xCC\x55\x8B\xEC\x57\x8B\xF9"
+                // Linux client.so RVA 0x2B2D10
+                "linux"   "\x55\x89\xE5\x57\x56\x53\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\x83\xEC\x1C\x80\xBB\x2A\x2A\x2A\x2A\x00\x74\x13\x83\xC4\x1C\x8D\x83\x2A\x2A\x2A\x2A\x5B\x5E\x5F\x5D\xC3\x90\x8D\x74\x26\x00\x8D\xB3\x2A\x2A\x2A\x2A\x89\x34\x24\xE8\x2A\x2A\x2A\x2A\x85\xC0\x74\xDB\x8D\xBB"
+            }
+
+            // CParamsManager::GetParamsInstanceHandle
+            // WINDOWS SERVER entry VA 0x1046BE70 (RVA 0x0046BE70)
+            // Windows original bytes: 55 8B EC 8B 45 08 83 EC 08 85 C0 74 18 89 45 F8 83 C1
+            // Windows signature:    55 8B EC 8B 45 08 83 EC 08 85 C0 74 ?? 89 45 F8 83 C1
+            "CParamsManager::GetParamsInstanceHandle"
+            {
+                "library" "server"
+                "windows" "\x55\x8B\xEC\x8B\x45\x08\x83\xEC\x08\x85\xC0\x74\x2A\x89\x45\xF8\x83\xC1"
+                // Linux server.so RVA 0x3155C0 _ZNK14CParamsManager23GetParamsInstanceHandleEPKc
+                "linux"   "\x55\xB8\xFF\xFF\xFF\xFF\x89\xE5\x57\x56\x83\xEC\x20\x8B\x55\x0C\x85\xD2\x0F\x84"
+            }
+
+            // CParamsManager::GetParamsInstanceHandle
+            // CLIENT entry VA 0x10258EE0 (RVA 0x00258EE0)
+            // Windows original bytes: 55 8B EC 8B 45 08 83 EC 08 85 C0 74 18 89 45 F8 83 C1
+            // Windows signature:    55 8B EC 8B 45 08 83 EC 08 85 C0 74 ?? 89 45 F8 83 C1
+            // note: real function name is CParamsManager::GetParamsInstanceHandle
+            "CParamsManager::GetParamsInstanceHandle_Client"
+            {
+                "library" "client"
+                "windows" "\x55\x8B\xEC\x8B\x45\x08\x83\xEC\x08\x85\xC0\x74\x2A\x89\x45\xF8\x83\xC1"
+                // Linux client.so RVA 0x2B23D0
+                "linux"   "\x55\xB8\xFF\xFF\xFF\xFF\x89\xE5\x57\x56\x83\xEC\x20\x8B\x55\x0C\x85\xD2\x0F\x84"
+            }
+
+            // CParamsManager::GetParamsInstance
+            // WINDOWS SERVER entry VA 0x1046BE10 (RVA 0x0046BE10)
+            // Windows original bytes: 55 8B EC 56 57 66 8B 7D 08 8B F1 0F B7 D7 85 D2 78 45
+            // Windows signature:    55 8B EC 56 57 66 8B 7D 08 8B F1 0F B7 D7 85 D2 78 ??
+            "CParamsManager::GetParamsInstance"
+            {
+                "library" "server"
+                "windows" "\x55\x8B\xEC\x56\x57\x66\x8B\x7D\x08\x8B\xF1\x0F\xB7\xD7\x85\xD2\x78\x2A"
+                // Linux server.so RVA 0x315680 _ZNK14CParamsManager17GetParamsInstanceEt
+                "linux"   "\x55\x31\xC0\x89\xE5\x8B\x55\x08\x8B\x4D\x0C\x57\x56\x0F\xB7\xF1\x39\x72\x34\x7E\x1F"
+            }
+
+            // CParamsManager::GetParamsInstance
+            // CLIENT entry VA 0x10258E80 (RVA 0x00258E80)
+            // Windows original bytes: 55 8B EC 56 57 66 8B 7D 08 8B F1 0F B7 D7 85 D2 78 45
+            // Windows signature:    55 8B EC 56 57 66 8B 7D 08 8B F1 0F B7 D7 85 D2 78 ??
+            // note: real function name is CParamsManager::GetParamsInstance
+            "CParamsManager::GetParamsInstance_Client"
+            {
+                "library" "client"
+                "windows" "\x55\x8B\xEC\x56\x57\x66\x8B\x7D\x08\x8B\xF1\x0F\xB7\xD7\x85\xD2\x78\x2A"
+                // Linux client.so RVA 0x2B2490
+                "linux"   "\x55\x31\xC0\x89\xE5\x8B\x55\x08\x8B\x4D\x0C\x57\x56\x0F\xB7\xF1\x39\x72\x34\x7E\x1F"
+            }
+
+            // CBlackMesaPlayer::GiveAllItems
+            // WINDOWS SERVER entry VA 0x10474EA0 (RVA 0x00474EA0)
+            // Windows original bytes: 53 8B D9 8B 0D 68 CC 83 10 8B 01 FF 50 2C 85 C0 74 79
+            // Windows signature:    53 8B D9 8B 0D ?? ?? ?? ?? 8B 01 FF 50 2C 85 C0 74 ??
+            "CBlackMesaPlayer::GiveAllItems"
+            {
+                "library" "server"
+                "windows" "\x53\x8B\xD9\x8B\x0D\x2A\x2A\x2A\x2A\x8B\x01\xFF\x50\x2C\x85\xC0\x74\x2A"
+                // Linux server.so RVA 0x5ED850 _ZN16CBlackMesaPlayer12GiveAllItemsEv
+                "linux"   "\x55\x89\xE5\x57\x56\x53\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\x83\xEC\x2C\x8B\x75\x08\x8B\x83\x2A\x2A\x2A\x2A\x8B\x00\x8B\x10\x89\x04\x24\xFF\x52\x30"
+            }
+
+            // GetAmmoDef
+            // WINDOWS SERVER entry VA 0x102CD780 (RVA 0x002CD780)
+            // Windows original bytes: A1 E8 BD 8A 10 A8 01 75 1F 83 C8 01 B9 60 B7 8A 10 A3 E8 BD 8A 10 E8 B5 A8 E1 FF 68 A0 60 5B 10 E8 C5 2B 2C 00 83 C4 04 80 3D EC BD 8A 10
+            // Windows signature:    A1 ?? ?? ?? ?? A8 01 75 ?? 83 C8 01 B9 ?? ?? ?? ?? A3 ?? ?? ?? ?? E8 ?? ?? ?? ?? 68 ?? ?? ?? ?? E8 ?? ?? ?? ?? 83 C4 04 80 3D ?? ?? ?? ??
+            "GetAmmoDef"
+            {
+                "library" "server"
+                "windows" "\xA1\x2A\x2A\x2A\x2A\xA8\x01\x75\x2A\x83\xC8\x01\xB9\x2A\x2A\x2A\x2A\xA3\x2A\x2A\x2A\x2A\xE8\x2A\x2A\x2A\x2A\x68\x2A\x2A\x2A\x2A\xE8\x2A\x2A\x2A\x2A\x83\xC4\x04\x80\x3D\x2A\x2A\x2A\x2A"
+                // Linux server.so RVA 0x2CF230 _Z10GetAmmoDefv
+                "linux"   "\x55\x89\xE5\x57\x56\x53\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\x83\xEC\x3C\x80\xBB\x2A\x2A\x2A\x2A\x00\x0F\x84\x2A\x2A\x2A\x2A\x8D\xB3"
+            }
+
+            // GetAmmoDef
+            // CLIENT entry VA 0x102148F0 (RVA 0x002148F0)
+            // Windows original bytes: A1 08 96 6D 10 A8 01 75 1F 83 C8 01 B9 80 8F 6D 10 A3 08 96 6D 10 E8 55 87 E5 FF 68 90 4D 40 10 E8 56 F2 1B 00 83 C4 04 80 3D 0C 96 6D 10 00 0F 85 E7 02 00 00 D9
+            // Windows signature:    A1 ?? ?? ?? ?? A8 01 75 ?? 83 C8 01 B9 ?? ?? ?? ?? A3 ?? ?? ?? ?? E8 ?? ?? ?? ?? 68 ?? ?? ?? ?? E8 ?? ?? ?? ?? 83 C4 04 80 3D ?? ?? ?? ?? 00 0F 85 ?? ?? ?? ?? D9
+            // note: real function name is GetAmmoDef
+            "GetAmmoDef_Client"
+            {
+                "library" "client"
+                "windows" "\xA1\x2A\x2A\x2A\x2A\xA8\x01\x75\x2A\x83\xC8\x01\xB9\x2A\x2A\x2A\x2A\xA3\x2A\x2A\x2A\x2A\xE8\x2A\x2A\x2A\x2A\x68\x2A\x2A\x2A\x2A\xE8\x2A\x2A\x2A\x2A\x83\xC4\x04\x80\x3D\x2A\x2A\x2A\x2A\x00\x0F\x85\x2A\x2A\x2A\x2A\xD9"
+                // Linux client.so RVA 0x285B90
+                "linux"   "\x55\x89\xE5\x57\x56\x53\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\x83\xEC\x3C\x80\xBB\x2A\x2A\x2A\x2A\x00\x0F\x84\x2A\x2A\x2A\x2A\x8D\xB3"
+            }
+
+            // CAmmoDef::AddAmmoType_ConVars
+            // WINDOWS SERVER entry VA 0x100E8180 (RVA 0x000E8180)
+            // Windows original bytes: 55 8B EC 56 57 FF 75 2C 8B 7D 08 8B F1 FF 75 28 FF 75
+            // Windows signature:    55 8B EC 56 57 FF 75 2C 8B 7D 08 8B F1 FF 75 28 FF 75
+            "CAmmoDef::AddAmmoType"
+            {
+                "library" "server"
+                "windows" "\x55\x8B\xEC\x56\x57\xFF\x75\x2C\x8B\x7D\x08\x8B\xF1\xFF\x75\x28\xFF\x75"
+                // Linux server.so RVA 0x28C260 _ZN8CAmmoDef11AddAmmoTypeEPKciiS1_S1_S1_fiii
+                "linux"   "\x55\x89\xE5\x57\x56\x53\x83\xEC\x1C\x8B\x75\x08\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\x8B\x56\x04\x83\xFA\x20\x89\x55\xE4\x0F\x84\x2A\x2A\x2A\x2A\x8B\x45\x0C\x89\x04\x24\xE8\x2A\x2A\x2A\x2A\x8D\x78\x01\x89\x3C\x24\xE8\x2A\x2A\x2A\x2A\x8B\x55\xE4\x6B\xD2\x34\x89\x44\x16\x08\x8B\x45\x0C\x89\x7C\x24\x08\x89\x44\x24\x04\x6B\x46\x04\x34\x8B\x44\x06\x08\x89\x04\x24\xE8\x2A\x2A\x2A\x2A\x8B\x7E\x04"
+            }
+
+            // CAmmoDef::AddAmmoType_ConVars
+            // CLIENT entry VA 0x1006D190 (RVA 0x0006D190)
+            // Windows original bytes: 55 8B EC 56 57 FF 75 2C 8B 7D 08 8B F1 FF 75 28 FF 75
+            // Windows signature:    55 8B EC 56 57 FF 75 2C 8B 7D 08 8B F1 FF 75 28 FF 75
+            // note: real function name is CAmmoDef::AddAmmoType
+            "CAmmoDef::AddAmmoType_Client"
+            {
+                "library" "client"
+                "windows" "\x55\x8B\xEC\x56\x57\xFF\x75\x2C\x8B\x7D\x08\x8B\xF1\xFF\x75\x28\xFF\x75"
+                // Linux client.so RVA 0x25A990
+                "linux"   "\x55\x89\xE5\x57\x56\x53\x83\xEC\x1C\x8B\x75\x08\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\x8B\x56\x04\x83\xFA\x20\x89\x55\xE4\x0F\x84\x2A\x2A\x2A\x2A\x8B\x45\x0C\x89\x04\x24\xE8\x2A\x2A\x2A\x2A\x8D\x78\x01\x89\x3C\x24\xE8\x2A\x2A\x2A\x2A\x8B\x55\xE4\x6B\xD2\x34\x89\x44\x16\x08\x8B\x45\x0C\x89\x7C\x24\x08\x89\x44\x24\x04\x6B\x46\x04\x34\x8B\x44\x06\x08\x89\x04\x24\xE8\x2A\x2A\x2A\x2A\x8B\x7E\x04"
+            }
+
+            // FireWeaponBullets_Global
+            // WINDOWS SERVER entry VA 0x1034DCE0 (RVA 0x0034DCE0)
+            // Windows original bytes: 55 8B EC 56 8B 75 08 85 F6 0F 84 8B 00 00 00 57 8B 7D 14 57 E8 27
+            // Windows signature:    55 8B EC 56 8B 75 08 85 F6 0F 84 ?? ?? ?? ?? 57 8B 7D 14 57 E8 ??
+            "FireWeaponBullets"
+            {
+                "library" "server"
+                "windows" "\x55\x8B\xEC\x56\x8B\x75\x08\x85\xF6\x0F\x84\x2A\x2A\x2A\x2A\x57\x8B\x7D\x14\x57\xE8\x2A"
+                // Linux server.so RVA 0x31D8E0 _Z17FireWeaponBulletsP20CBaseCombatCharacterRK6VectorRK6QAngleiii
+                "linux"   "\x55\x89\xE5\x57\x56\x53\x83\xEC\x2C\x8B\x75\x08\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\x8B\x7D\x14\x85\xF6"
+            }
+
+            // CHudBaseAmmo::Paint
+            // CLIENT entry VA 0x10288E00 (RVA 0x00288E00)
+            // Windows original bytes: 55 8B EC 83 EC 44 A1 60 1D 57 10 33 C5 89 45 FC 56 57 8B F9 89 7D
+            // Windows signature:    55 8B EC 83 EC 44 A1 ?? ?? ?? ?? 33 C5 89 45 FC 56 57 8B F9 89 7D
+            "CHudBaseAmmo::Paint"
+            {
+                "library" "client"
+                "windows" "\x55\x8B\xEC\x83\xEC\x44\xA1\x2A\x2A\x2A\x2A\x33\xC5\x89\x45\xFC\x56\x57\x8B\xF9\x89\x7D"
+                // Linux client.so RVA 0x459850
+                "linux"   "\x55\x89\xE5\x57\x56\x53\x81\xEC\x9C\x00\x00\x00\x8B\x75\x08\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\x8D\x46\x28"
+            }
+
+            // CInterpolatedValue::Init
+            // CLIENT entry VA 0x1013EB40 (RVA 0x0013EB40)
+            // Prototype: void __thiscall CInterpolatedValue::Init(float startValue, float endValue, float interpTime, int interpType)
+            // Function stores start/end values, gpGlobals->curtime / curtime+interpTime and interpolation type.
+            // Windows original bytes: 55 8B EC F3 0F 10 05 2C CF 40 10 F3 0F 10 55 10 0F 2F C2 72 2D F3 0F 10 45 0C F3 0F 11 41 0C F3 0F 11 41 08
+            // Windows signature:    55 8B EC F3 0F 10 05 ?? ?? ?? ?? F3 0F 10 55 10 0F 2F C2 72 ?? F3 0F 10 45 0C F3 0F 11 41 0C F3 0F 11 41 08
+            "CInterpolatedValue::Init"
+            {
+                "library" "client"
+                "windows" "\x55\x8B\xEC\xF3\x0F\x10\x05\x2A\x2A\x2A\x2A\xF3\x0F\x10\x55\x10\x0F\x2F\xC2\x72\x2A\xF3\x0F\x10\x45\x0C\xF3\x0F\x11\x41\x0C\xF3\x0F\x11\x41\x08"
+                // Linux client.so RVA 0x5D4FD0
+                "linux"   "\x55\x0F\x57\xC9\x89\xE5\xF3\x0F\x10\x45\x14\xE8\x2A\x2A\x2A\x2A\x81\xC1"
+            }
+
+            // ClientModeBlackMesaNormal::FireGameEvent
+            // CLIENT entry VA 0x102162D0 (RVA 0x002162D0)
+            // Windows original bytes: 55 8B EC 51 56 57 8B 7D 08 89 4D FC 8B CF 8B 07 FF 50
+            // Windows signature:    55 8B EC 51 56 57 8B 7D 08 89 4D FC 8B CF 8B 07 FF 50
+            "ClientModeBlackMesaNormal::FireGameEvent"
+            {
+                "library" "client"
+                "windows" "\x55\x8B\xEC\x51\x56\x57\x8B\x7D\x08\x89\x4D\xFC\x8B\xCF\x8B\x07\xFF\x50"
+                // Linux client.so RVA 0x3A5CD0
+                "linux"   "\x55\x89\xE5\x57\x56\x53\x83\xEC\x2C\x8B\x75\x0C\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\x8B\x06\x89\x34\x24\xFF\x50\x08"
+            }
+
+            // CHudBootUpSequence::FireGameEvent
+            // CLIENT entry VA 0x10273D20 (RVA 0x00273D20)
+            // Windows original bytes: 55 8B EC 51 53 8B 5D 08 6A 00 89 4D FC 8B CB 68 A8 A4 46 10 8B 03 FF 50 18 83 F8 19 0F 85
+            // Windows signature:    55 8B EC 51 53 8B 5D 08 6A 00 89 4D FC 8B CB 68 ?? ?? ?? ?? 8B 03 FF 50 18 83 F8 19 0F 85
+            "CHudBootUpSequence::FireGameEvent"
+            {
+                "library" "client"
+                "windows" "\x55\x8B\xEC\x51\x53\x8B\x5D\x08\x6A\x00\x89\x4D\xFC\x8B\xCB\x68\x2A\x2A\x2A\x2A\x8B\x03\xFF\x50\x18\x83\xF8\x19\x0F\x85"
+                // Linux client.so RVA 0x42F900
+                "linux"   "\x55\x89\xE5\x57\x56\x53\x83\xEC\x2C\x8B\x55\x0C\x8B\x45\x08\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\x89\x55\xE4"
+            }
+
+            // CLJHudBootUpSequence::FireGameEvent
+            // CLIENT entry VA 0x10284510 (RVA 0x00284510)
+            // Windows original bytes: 55 8B EC 51 53 8B 5D 08 6A 00 89 4D FC 8B CB 68 A8 A4 46 10 8B 03 FF 50 18 83 F8 18 0F 85
+            // Windows signature:    55 8B EC 51 53 8B 5D 08 6A 00 89 4D FC 8B CB 68 ?? ?? ?? ?? 8B 03 FF 50 18 83 F8 18 0F 85
+            "CLJHudBootUpSequence::FireGameEvent"
+            {
+                "library" "client"
+                "windows" "\x55\x8B\xEC\x51\x53\x8B\x5D\x08\x6A\x00\x89\x4D\xFC\x8B\xCB\x68\x2A\x2A\x2A\x2A\x8B\x03\xFF\x50\x18\x83\xF8\x18\x0F\x85"
+                // Linux client.so RVA 0x44BCE0
+                "linux"   "\x55\x89\xE5\x57\x56\x53\x83\xEC\x2C\x8B\x45\x0C\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\x8B\x75\x0C"
+            }
+
+            // CHudItemPickup::FireGameEvent
+            // CLIENT entry VA 0x10282450 (RVA 0x00282450)
+            // Windows original bytes: 55 8B EC 83 EC 10 53 57 8B 7D 08 8B D9 8B CF 8B 07 FF
+            // Windows signature:    55 8B EC 83 EC 10 53 57 8B 7D 08 8B D9 8B CF 8B 07 FF
+            "CHudItemPickup::FireGameEvent"
+            {
+                "library" "client"
+                "windows" "\x55\x8B\xEC\x83\xEC\x10\x53\x57\x8B\x7D\x08\x8B\xD9\x8B\xCF\x8B\x07\xFF"
+                // Linux client.so RVA 0x446320
+                "linux"   "\x55\x89\xE5\x57\x56\x53\x83\xEC\x3C\x8B\x55\x0C\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\x8B\x02"
+            }
+
+            // Crossbow_MouseSensitivity
+            // CLIENT entry VA 0x101750F0 (RVA 0x001750F0)
+            // Windows original bytes: 55 8B EC 83 EC 0C F3 0F 10 0D 10 D2 40 10 56 8B 75 08
+            // Windows signature:    55 8B EC 83 EC 0C F3 0F 10 0D ?? ?? ?? ?? 56 8B 75 08
+            "Crossbow_MouseSensitivity"
+            {
+                "library" "client"
+                "windows" "\x55\x8B\xEC\x83\xEC\x0C\xF3\x0F\x10\x0D\x2A\x2A\x2A\x2A\x56\x8B\x75\x08"
+                // Linux client.so RVA 0x65ED60
+                "linux"   "\x55\x89\xE5\x57\x56\x53\x83\xEC\x2C\x8B\x7D\x10\x8B\x45\x0C\xE8"
+            }
+
+            // Crossbow_SteamInputLook: client.dll 0x1016A1D0, x86 thiscall, RET 0x0C.
+            "Crossbow_SteamInputLook"
+            {
+                "library" "client"
+                //how to find: "Joystick input: %f, %f" / "Joystick Yaw: %f" xrefs -> Steam Input look, 0x1016A1D0; still RET 0x0C (3 args)
+                "windows" "\x55\x8B\xEC\xA1\x2A\x2A\x2A\x2A\x83\xEC\x2C\x56\x8B\xF1\xA8\x01\x75\x1C\x83\xC8\x01\xB9\x2A\x2A\x2A\x2A\x68\x2A\x2A\x2A\x2A\xA3\x2A\x2A\x2A\x2A\xE8\x2A\x2A\x2A\x2A\xA1\x2A\x2A\x2A\x2A\xA8\x02\x75\x17\x83\xC8\x02"
+                // Linux client.so RVA 0x660110
+                "linux"   "\x55\x89\xE5\x57\x56\x53\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\x83\xEC\x4C\x8B\x75\x08\x80\xBB\x2A\x2A\x2A\x2A\x00\x0F\x84"
+            }
+
+            // HudImageCache_GetTextureID
+            // CLIENT entry VA 0x10281320 (RVA 0x00281320)
+            // Windows original bytes: 55 8B EC FF 75 0C B9 30 C3 6E 10 FF 75 08 E8 7D 00 00 00 5D C3 CC CC CC CC CC CC CC CC CC CC CC 55 8B EC 8B 45 08 85 C0
+            // Windows signature:    55 8B EC FF 75 0C B9 ?? ?? ?? ?? FF 75 08 E8 ?? ?? ?? ?? 5D C3 CC CC CC CC CC CC CC CC CC CC CC 55 8B EC 8B 45 08 85 C0
+            "HudImageCache_GetTextureID"
+            {
+                "library" "client"
+                "windows" "\x55\x8B\xEC\xFF\x75\x0C\xB9\x2A\x2A\x2A\x2A\xFF\x75\x08\xE8\x2A\x2A\x2A\x2A\x5D\xC3\xCC\xCC\xCC\xCC\xCC\xCC\xCC\xCC\xCC\xCC\xCC\x55\x8B\xEC\x8B\x45\x08\x85\xC0"
+                // Linux client.so RVA 0x443A30
+                "linux"   "\x55\x89\xE5\x57\x56\x53\x83\xEC\x1C\x8B\x75\x08\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\x8B\x7D\x0C\x85\xF6\x75\x3A"
+            }
+
+            // HudImageCache_GetScale
+            // CLIENT entry VA 0x10281300 (RVA 0x00281300)
+            // Windows original bytes: 55 8B EC FF 75 14 B9 30 C3 6E 10 FF 75 10 FF 75 0C FF
+            // Windows signature:    55 8B EC FF 75 14 B9 ?? ?? ?? ?? FF 75 10 FF 75 0C FF
+            "HudImageCache_GetScale"
+            {
+                "library" "client"
+                "windows" "\x55\x8B\xEC\xFF\x75\x14\xB9\x2A\x2A\x2A\x2A\xFF\x75\x10\xFF\x75\x0C\xFF"
+                // Linux client.so RVA 0x443AF0
+                "linux"   "\x55\x89\xE5\x57\x56\x53\x83\xEC\x1C\x8B\x75\x08\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\x8B\x45\x0C\x85\xF6"
+            }
+
+            // Linux-only; Windows server entry not established; do NOT assume Windows function exists.
+            // AmmoNameToAmmoID ; LINUX SERVER entry VA 0x002DFE50
+            "AmmoNameToAmmoID"
+            {
+                "library" "server"
+                // Linux server.so RVA 0x2E11B0 _Z16AmmoNameToAmmoIDPKc
+                "linux"   "\x55\x89\xE5\x57\x56\x31\xF6\x53\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\x83\xEC\x1C\x8B\x7D\x08\x8D\xB4\x26\x00\x00\x00\x00\x8B\x84\xB3\x2A\x2A\x2A\x2A\x89\x7C\x24\x04\x89\x04\x24\xE8\x2A\x2A\x2A\x2A\x85\xC0\x74\x19\x83\xC6\x01\x83\xFE\x11"
+            }
+
+            // Linux-only; Windows server entry not established; do NOT assume Windows function exists.
+            // ClassnameToItemID ; LINUX SERVER entry VA 0x002DFDC0
+            "ClassnameToItemID"
+            {
+                "library" "server"
+                // Linux server.so RVA 0x2E1120 _Z17ClassnameToItemIDPKc
+                "linux"   "\x55\x89\xE5\x57\x56\x31\xF6\x53\x83\xEC\x1C\x8B\x7D\x08\xE8\x2A\x2A\x2A\x2A\x81\xC3\x2A\x2A\x2A\x2A\xEB\x0D"
+            }
+
+        }
+    }
+}

@@ -1,0 +1,30 @@
+BasedOnStyle: LLVM
+Language: Cpp
+UseTab: ForIndentation
+IndentWidth: 4
+TabWidth: 4
+ContinuationIndentWidth: 4
+BreakBeforeBraces: Allman
+NamespaceIndentation: None
+IndentCaseLabels: true
+AccessModifierOffset: -4
+ColumnLimit: 120
+PointerAlignment: Right
+ReferenceAlignment: Right
+SpaceBeforeParens: ControlStatements
+SpacesInParentheses: true
+SpaceInEmptyParentheses: false
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+AllowShortEnumsOnASingleLine: false
+BinPackArguments: true
+BinPackParameters: true
+SortIncludes: Never
+SortUsingDeclarations: Never
+ReflowComments: Never
+InsertBraces: true
+StatementMacros:
+  - RETURN_META
+  - RETURN_META_VALUE
